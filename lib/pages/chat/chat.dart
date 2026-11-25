@@ -26,6 +26,7 @@ import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart
 import 'package:fluffychat/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/ogg_opus_remuxer.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -748,6 +749,31 @@ class ChatController extends State<ChatPageWithRoom>
     setState(() => sendingClient = c);
   }
 
+  static const String _speakAsKey = 'community.wider.muqam.speak_as.';
+  String? _speakAsId;
+
+  /// MUQAM: the hat you speak as here, of the hats you wear in this chat's
+  /// MUQAM. The last one you picked in a MUQAM is remembered.
+  MuqamHat? get speakAsHat {
+    final hats = room.muqamMyHats;
+    if (hats.isEmpty) return null;
+    final muqamId = room.muqam?.id;
+    final saved =
+        _speakAsId ??
+        (muqamId == null
+            ? null
+            : Matrix.of(context).store.getString('$_speakAsKey$muqamId'));
+    return hats.firstWhereOrNull((h) => h.id == saved) ?? hats.first;
+  }
+
+  void setSpeakAs(MuqamHat hat) {
+    final muqamId = room.muqam?.id;
+    if (muqamId != null) {
+      Matrix.of(context).store.setString('$_speakAsKey$muqamId', hat.id);
+    }
+    setState(() => _speakAsId = hat.id);
+  }
+
   void setActiveClient(Client c) => setState(() {
     Matrix.of(context).setActiveClient(c);
   });
@@ -782,14 +808,29 @@ class ChatController extends State<ChatPageWithRoom>
       room.setTyping(false);
     }
 
-    // ignore: unawaited_futures
-    room.sendTextEvent(
-      sendController.text,
-      inReplyTo: replyEvent,
-      editEventId: editEvent?.eventId,
-      parseCommands: parseCommands,
-      threadRootEventId: activeThreadId,
-    );
+    // MUQAM: in a MUQAM where you wear a hat, the message says which hat
+    // you speak as. Commands still go through the SDK.
+    final hat = speakAsHat;
+    if (hat != null &&
+        !(parseCommands && sendController.text.startsWith('/'))) {
+      // ignore: unawaited_futures
+      room.sendMuqamTextEvent(
+        sendController.text,
+        hat: hat,
+        inReplyTo: replyEvent,
+        editEventId: editEvent?.eventId,
+        threadRootEventId: activeThreadId,
+      );
+    } else {
+      // ignore: unawaited_futures
+      room.sendTextEvent(
+        sendController.text,
+        inReplyTo: replyEvent,
+        editEventId: editEvent?.eventId,
+        parseCommands: parseCommands,
+        threadRootEventId: activeThreadId,
+      );
+    }
     sendController.value = TextEditingValue(
       text: pendingText,
       selection: const TextSelection.collapsed(offset: 0),

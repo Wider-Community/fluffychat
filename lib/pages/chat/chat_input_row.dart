@@ -280,6 +280,9 @@ class ChatInputRow extends StatelessWidget {
                       alignment: Alignment.center,
                       child: _ChatAccountPicker(controller),
                     ),
+                  // MUQAM: with several hats, pick which one you speak as.
+                  if (controller.room.muqamMyHats.length > 1)
+                    _SpeakAsPicker(controller),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2.0),
@@ -306,7 +309,7 @@ class ChatInputRow extends StatelessWidget {
                             top: 3.0,
                           ),
                           counter: const SizedBox.shrink(),
-                          hintText: _muqamHint(context, controller.room),
+                          hintText: _muqamHint(context, controller),
                           hintMaxLines: 1,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -390,15 +393,66 @@ class ChatInputRow extends StatelessWidget {
   }
 }
 
-/// MUQAM: in a MUQAM with hats, the composer says who you speak as.
-String _muqamHint(BuildContext context, Room room) {
+/// MUQAM: in a MUQAM where you wear a hat, the composer says who you speak
+/// as: "Message Talqeen Chat as Marketing".
+String _muqamHint(BuildContext context, ChatController controller) {
   final l10n = L10n.of(context);
-  final hat = room.muqamOwnHat;
+  final hat = controller.speakAsHat;
   if (hat == null) return l10n.typeYourMessageHere;
   return l10n.muqamMessageAs(
-    room.getLocalizedDisplayname(MatrixLocals(l10n)),
+    controller.room.getLocalizedDisplayname(MatrixLocals(l10n)),
     hat.localizedName(context),
   );
+}
+
+class _SpeakAsPicker extends StatelessWidget {
+  final ChatController controller;
+
+  const _SpeakAsPicker(this.controller);
+
+  @override
+  Widget build(BuildContext context) {
+    final current = controller.speakAsHat;
+    final theme = Theme.of(context);
+    return PopupMenuButton<MuqamHat>(
+      tooltip: L10n.of(context).muqamSpeakAs,
+      onSelected: controller.setSpeakAs,
+      itemBuilder: (context) => [
+        for (final hat in controller.room.muqamMyHats)
+          CheckedPopupMenuItem(
+            value: hat,
+            checked: hat.id == current?.id,
+            child: Text(hat.localizedName(context)),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, end: 2),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Icon(
+              Icons.workspace_premium_outlined,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: Text(
+                current?.localizedName(context) ?? '',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, color: theme.colorScheme.primary),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ChatAccountPicker extends StatelessWidget {

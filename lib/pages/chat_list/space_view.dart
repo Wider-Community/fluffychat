@@ -12,6 +12,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/muqam_switcher.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
+import 'package:fluffychat/pages/muqam_hats/muqam_hats_page.dart';
 import 'package:fluffychat/pages/muqam_page/muqam_door_sheet.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -691,11 +692,48 @@ class _MuqamSpaceHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final hat = room.muqamOwnHat;
+    final hats = room.muqamMyHats;
+    final hatMuqam = room.muqamHatMuqamName;
+    final myAsk = room.muqamHatAskOf(room.client.userID!);
     final requests = room.canInvite
         ? room.getParticipants([Membership.knock]).length
         : 0;
+    final asks = room.canGiveMuqamHats ? room.muqamHatAsks.length : 0;
+    Widget chip(String text, {IconData? icon, VoidCallback? onTap}) => InkWell(
+      borderRadius: BorderRadius.circular(99),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 6,
+          children: [
+            Icon(
+              icon ?? Icons.workspace_premium_outlined,
+              size: 16,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
@@ -729,42 +767,62 @@ class _MuqamSpaceHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (hat != null)
-            Tooltip(
-              message: hat.localizedSees(context) ?? '',
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 6,
-                  children: [
-                    Icon(
-                      Icons.workspace_premium_outlined,
-                      size: 16,
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                    Text(
-                      L10n.of(context).muqamYourHat(hat.localizedName(context)),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          if (hatMuqam != null)
+            Text(
+              l10n.muqamHatMuqamHelp(hatMuqam),
+              style: theme.textTheme.bodySmall,
             ),
+          // Your hats here; tap to see the MUQAM's hats.
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              if (hats.isNotEmpty)
+                chip(
+                  l10n.muqamYourHat(
+                    hats.map((h) => h.localizedName(context)).join(' · '),
+                  ),
+                  onTap: () => context.push('/rooms/${room.id}/details/hats'),
+                )
+              else if (hatMuqam == null && myAsk == null)
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(
+                    room.canGiveMuqamHats
+                        ? l10n.muqamWearHat
+                        : l10n.muqamAskForHat,
+                  ),
+                  onPressed: () => askForMuqamHat(context, room),
+                ),
+              if (myAsk != null)
+                chip(
+                  l10n.muqamHatAskWaiting(myAsk.hats.join(', ')),
+                  icon: Icons.hourglass_top_outlined,
+                  onTap: () => context.push('/rooms/${room.id}/details/hats'),
+                ),
+              if (hats.isNotEmpty && hatMuqam == null && myAsk == null)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  tooltip: room.canGiveMuqamHats
+                      ? l10n.muqamWearHat
+                      : l10n.muqamAskForHat,
+                  icon: const Icon(Icons.add),
+                  onPressed: () => askForMuqamHat(context, room),
+                ),
+            ],
+          ),
           if (requests > 0)
             ActionChip(
               avatar: const Icon(Icons.how_to_reg_outlined, size: 18),
-              label: Text(L10n.of(context).muqamRequestsToJoin(requests)),
+              label: Text(l10n.muqamRequestsToJoin(requests)),
+              onPressed: () =>
+                  context.push('/rooms/${room.id}/details/requests'),
+            ),
+          if (asks > 0)
+            ActionChip(
+              avatar: const Icon(Icons.workspace_premium_outlined, size: 18),
+              label: Text(l10n.muqamHatsToApprove(asks)),
               onPressed: () =>
                   context.push('/rooms/${room.id}/details/requests'),
             ),

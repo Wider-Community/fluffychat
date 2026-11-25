@@ -29,21 +29,22 @@ class ParticipantListItem extends StatelessWidget {
       Membership.leave => L10n.of(context).leftTheChat,
     };
 
-    // MUQAM: in a MUQAM with hats, show the hat the person wears there.
-    final hat = user.room.muqamHatOf(user.id);
-    final permissionBatch = hat != null
-        ? hat.localizedName(context)
-        : switch (user.powerLevel.role) {
-            PowerLevelRole.user => null,
-            PowerLevelRole.moderator => L10n.of(context).moderator,
-            PowerLevelRole.admin => L10n.of(context).admin,
-            PowerLevelRole.owner => L10n.of(context).owner,
-          };
+    final permissionBatch = switch (user.powerLevel.role) {
+      PowerLevelRole.user => null,
+      PowerLevelRole.moderator => L10n.of(context).moderator,
+      PowerLevelRole.admin => L10n.of(context).admin,
+      PowerLevelRole.owner => L10n.of(context).owner,
+    };
 
-    final isAdminOrOwner = hat != null
-        ? hat.level >= 100
-        : user.powerLevel.role == PowerLevelRole.admin ||
-              user.powerLevel.role == PowerLevelRole.owner;
+    final isAdminOrOwner =
+        user.powerLevel.role == PowerLevelRole.admin ||
+        user.powerLevel.role == PowerLevelRole.owner;
+
+    // MUQAM: the hats the person wears in this MUQAM, under their name.
+    final hats = user.room
+        .muqamHatsOf(user.id)
+        .map((h) => h.localizedName(context))
+        .join(' · ');
 
     return ListTile(
       onTap: () => showMemberActionsPopupMenu(context: context, user: user),
@@ -106,7 +107,34 @@ class ParticipantListItem extends StatelessWidget {
                 ),
         ],
       ),
-      subtitle: Text(user.id, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: hats.isEmpty
+          ? Text(user.id, maxLines: 1, overflow: TextOverflow.ellipsis)
+          : Text.rich(
+              TextSpan(
+                children: [
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 4),
+                      child: Icon(
+                        Icons.workspace_premium_outlined,
+                        size: 14,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  TextSpan(
+                    text: hats,
+                    style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
       leading: Opacity(
         opacity: user.membership == Membership.join ? 1 : 0.5,
         child: Avatar(

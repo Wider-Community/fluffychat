@@ -137,12 +137,14 @@ class _MuqamSwitcherState extends State<_MuqamSwitcher> {
                                     MatrixLocals(l10n),
                                   ),
                                 ),
-                                subtitle: room.muqamOwnHat == null
+                                subtitle: room.muqamMyHats.isEmpty
                                     ? null
                                     : Text(
-                                        room.muqamOwnHat!.localizedName(
-                                          context,
-                                        ),
+                                        room.muqamMyHats
+                                            .map(
+                                              (h) => h.localizedName(context),
+                                            )
+                                            .join(' · '),
                                       ),
                                 trailing: room.id == widget.activeSpaceId
                                     ? Icon(

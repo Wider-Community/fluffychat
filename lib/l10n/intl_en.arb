@@ -2887,39 +2887,86 @@
     "muqamHaveAccount": "Already have an account?",
     "passwordChangedSignInWithUserName": "Your password has been changed. Sign in with your user name and the new password.",
     "muqamHats": "Hats",
-    "muqamHatsDescription": "The hat each person wears in this MUQAM and what it lets them see",
-    "muqamYourHat": "Your hat: {hat}",
-    "@muqamYourHat": {"placeholders": {"hat": {"type": "String"}}},
+    "muqamHatsDescription": "The hats people wear in this MUQAM",
+    "muqamYourHat": "Your hats: {hats}",
+    "@muqamYourHat": {
+        "placeholders": {
+            "hats": {
+                "type": "String"
+            }
+        }
+    },
     "muqamMessageAs": "Message {room} as {hat}",
-    "@muqamMessageAs": {"placeholders": {"room": {"type": "String"}, "hat": {"type": "String"}}},
-    "muqamGiveHat": "Give a hat",
+    "@muqamMessageAs": {
+        "placeholders": {
+            "room": {
+                "type": "String"
+            },
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamGiveHat": "Change hats",
     "muqamAddHat": "Add a hat",
     "muqamEditHat": "Edit hat",
     "muqamRemoveHat": "Remove hat",
     "muqamHatName": "Name",
     "muqamHatNameAr": "Name in Arabic",
-    "muqamHatSees": "What it lets them see",
-    "muqamHatSeesAr": "What it lets them see, in Arabic",
+    "muqamHatSees": "What it is for",
+    "muqamHatSeesAr": "What it is for, in Arabic",
     "muqamHatLevel": "Power level (0 to 100)",
     "muqamHatLevelTaken": "Another hat already uses this power level.",
-    "muqamNoHats": "This MUQAM has no hats yet. Members show as Owner, Moderator or Member.",
+    "muqamNoHats": "No hats yet. Any member can make one, and an owner approves it.",
     "muqamStartWithDefaultHats": "Start with Owner, Moderator and Member",
-    "muqamHatsLevelHelp": "A person wears the highest hat at or below their power level in this MUQAM.",
+    "muqamHatsLevelHelp": "A hat is the function someone plays here, like Marketing or Developer. People wearing the same hat in any MUQAM also meet in that hat's own MUQAM.",
     "muqamPeopleWithHat": "{count, plural, =0{Nobody} =1{1 person} other{{count} people}}",
-    "@muqamPeopleWithHat": {"type": "text", "placeholders": {"count": {"type": "int"}}},
+    "@muqamPeopleWithHat": {
+        "type": "text",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "muqamPageTitle": "MUQAM",
     "muqamOpenTab": "Open ({count})",
-    "@muqamOpenTab": {"placeholders": {"count": {"type": "int"}}},
+    "@muqamOpenTab": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "muqamJoinedTab": "Joined ({count})",
-    "@muqamJoinedTab": {"placeholders": {"count": {"type": "int"}}},
+    "@muqamJoinedTab": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "muqamDoorOpen": "Open",
     "muqamDoorByRequest": "By request",
     "muqamDoorByInvitation": "By invitation",
     "muqamDoorPending": "Request pending",
     "muqamPeopleLiveHere": "{count, plural, =0{Nobody lives here yet} =1{1 person lives here} other{{count} people live here}}",
-    "@muqamPeopleLiveHere": {"type": "text", "placeholders": {"count": {"type": "int"}}},
+    "@muqamPeopleLiveHere": {
+        "type": "text",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "muqamFromParent": "From {parent}",
-    "@muqamFromParent": {"placeholders": {"parent": {"type": "String"}}},
+    "@muqamFromParent": {
+        "placeholders": {
+            "parent": {
+                "type": "String"
+            }
+        }
+    },
     "muqamKindCommunity": "Community",
     "muqamKindLeadership": "Leadership",
     "muqamKindProduct": "Product",
@@ -2933,11 +2980,23 @@
     "muqamFindMuqam": "Find a MUQAM",
     "muqamWaitingForYou": "Waiting for you",
     "muqamYouWillWear": "You will wear the {hat} hat",
-    "@muqamYouWillWear": {"placeholders": {"hat": {"type": "String"}}},
+    "@muqamYouWillWear": {
+        "placeholders": {
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
     "muqamYouWear": "You wear the {hat} hat",
-    "@muqamYouWear": {"placeholders": {"hat": {"type": "String"}}},
-    "muqamRoomsYouGet": "Rooms you will get",
-    "muqamRoomsHidden": "You see its rooms once you are in.",
+    "@muqamYouWear": {
+        "placeholders": {
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamRoomsYouGet": "Groups you will get",
+    "muqamRoomsHidden": "You see its groups once you are in.",
     "muqamJoinAndEnter": "Join and enter",
     "muqamEnter": "Enter",
     "muqamLeaveAnyTime": "You can leave any time from MUQAM · Joined.",
@@ -2947,11 +3006,17 @@
     "muqamCharter": "Charter",
     "muqamNoCharter": "Nobody breaks the system to get what they want.",
     "muqamAcceptCharter": "I accept the charter of {muqam}",
-    "@muqamAcceptCharter": {"placeholders": {"muqam": {"type": "String"}}},
+    "@muqamAcceptCharter": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
     "muqamPleaseAcceptCharter": "Accept the charter to send your request.",
     "muqamSendRequest": "Send request",
     "muqamWhatHappensNext": "What happens next",
-    "muqamNextSteps": "The owners review your request. Owners usually answer within 2 days. You will see their answer here, and once they accept you enter with your hat.",
+    "muqamNextSteps": "The owners review your request. Owners usually answer within 2 days. You will see their answer here. Once you are in, you can ask for your hats.",
     "muqamRequestSent": "Request sent",
     "muqamOwnersReview": "The owners review it",
     "muqamDecision": "Decision",
@@ -2960,22 +3025,125 @@
     "muqamWithdrawRequest": "Withdraw request",
     "muqamYourRequest": "Your request",
     "muqamHatAskedFor": "Hat: {hat}",
-    "@muqamHatAskedFor": {"placeholders": {"hat": {"type": "String"}}},
+    "@muqamHatAskedFor": {
+        "placeholders": {
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
     "muqamCharterAccepted": "Charter accepted",
     "muqamCharterNotAccepted": "Charter not accepted",
     "muqamRequestsToJoin": "{count, plural, =1{1 request to join} other{{count} requests to join}}",
-    "@muqamRequestsToJoin": {"type": "text", "placeholders": {"count": {"type": "int"}}},
+    "@muqamRequestsToJoin": {
+        "type": "text",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "muqamAccept": "Accept",
     "muqamDecline": "Decline",
     "muqamNoRequests": "No requests right now.",
     "muqamDeclinedByOwners": "The owners declined the request.",
     "muqamYouAreIn": "You are now in {muqam}",
-    "@muqamYouAreIn": {"placeholders": {"muqam": {"type": "String"}}},
+    "@muqamYouAreIn": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
     "muqamRequestWasDeclined": "{muqam} declined your request",
-    "@muqamRequestWasDeclined": {"placeholders": {"muqam": {"type": "String"}}},
+    "@muqamRequestWasDeclined": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
     "muqamSwitch": "Switch MUQAM",
     "muqamSearchIn": "Search in {muqam}",
-    "@muqamSearchIn": {"placeholders": {"muqam": {"type": "String"}}},
+    "@muqamSearchIn": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
     "muqamCurrent": "Current",
-    "muqamNoMuqamYet": "You live in no MUQAM yet."
+    "muqamNoMuqamYet": "You live in no MUQAM yet.",
+    "muqamNoHatYet": "No hat yet",
+    "muqamAskForHat": "Ask for a hat",
+    "muqamWearHat": "Wear a hat",
+    "muqamAskForHatHelp": "Pick the hats you play in {muqam}, or make a new one. An owner approves it.",
+    "@muqamAskForHatHelp": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamWearHatHelp": "Pick the hats you play in {muqam}, or make a new one.",
+    "@muqamWearHatHelp": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamNewHat": "New hat, for example Marketing",
+    "muqamAskSend": "Ask",
+    "muqamHatAskWaiting": "Waiting for an owner: {hats}",
+    "@muqamHatAskWaiting": {
+        "placeholders": {
+            "hats": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamWithdrawAsk": "Take back",
+    "muqamHatsToApprove": "{count, plural, =1{1 hat to approve} other{{count} hats to approve}}",
+    "@muqamHatsToApprove": {
+        "type": "text",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "muqamHatAsksTitle": "Hats to approve",
+    "muqamNewHatMark": "new",
+    "muqamHatsFor": "Hats of {name}",
+    "@muqamHatsFor": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamHatMuqamHelp": "Everyone who wears {hat} in any MUQAM",
+    "@muqamHatMuqamHelp": {
+        "placeholders": {
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamSpeakAs": "Speak as",
+    "muqamHatsInThis": "Hats in this MUQAM",
+    "muqamNoHatsHere": "No hats yet. Once you are in, you can make one.",
+    "muqamWithHat": "{name} · {hat}",
+    "@muqamWithHat": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamHatNameTaken": "This MUQAM already has a hat with this name."
 }

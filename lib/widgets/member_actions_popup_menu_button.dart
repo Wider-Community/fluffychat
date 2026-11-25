@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/pages/muqam_hats/muqam_hat_picker.dart';
 import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/widgets/permission_slider_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,9 +26,13 @@ Future<void> showMemberActionsPopupMenu({
   final theme = Theme.of(context);
   final displayname = user.calcDisplayname();
   final isMe = user.room.client.userID == user.id;
-  // MUQAM: in a MUQAM with hats, owners give hats instead of the plain
-  // admin and moderator actions.
-  final muqamHats = user.room.isSpace ? user.room.muqamOwnHats : <MuqamHat>[];
+  // MUQAM: owners change the hats a person wears in the MUQAM.
+  final muqam = user.room.muqam;
+  final canChangeHats =
+      muqam != null &&
+      muqam.muqamHatMuqamName == null &&
+      muqam.canGiveMuqamHats &&
+      user.membership == Membership.join;
 
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
 
@@ -89,7 +94,7 @@ Future<void> showMemberActionsPopupMenu({
             ],
           ),
         ),
-      if (user.canChangeUserPowerLevel && muqamHats.isNotEmpty)
+      if (canChangeHats)
         PopupMenuItem(
           value: _MemberActions.giveHat,
           child: Row(
@@ -100,7 +105,7 @@ Future<void> showMemberActionsPopupMenu({
             ],
           ),
         ),
-      if (user.canChangeUserPowerLevel && muqamHats.isEmpty) ...[
+      if (user.canChangeUserPowerLevel) ...[
         if (user.powerLevel.level < 100)
           PopupMenuItem(
             value: _MemberActions.makeAdmin,
@@ -259,45 +264,19 @@ Future<void> showMemberActionsPopupMenu({
       );
       return;
     case _MemberActions.giveHat:
-      final ownLevel = user.room.ownPowerLevel.level;
-      final current = user.room.muqamHatOf(user.id);
-      final hat = await showDialog<MuqamHat>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(l10n.muqamGiveHat),
-          children: [
-            for (final hat in muqamHats.where((h) => h.level <= ownLevel))
-              SimpleDialogOption(
-                onPressed: () => Navigator.of(context).pop(hat),
-                child: ListTile(
-                  leading: Icon(
-                    hat.level == current?.level
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                  ),
-                  title: Text(hat.localizedName(context)),
-                  subtitle: hat.localizedSees(context) == null
-                      ? null
-                      : Text(hat.localizedSees(context)!),
-                ),
-              ),
-          ],
-        ),
+      final hatsMuqam = muqam!;
+      final pick = await showMuqamHatPicker(
+        context,
+        muqam: hatsMuqam,
+        title: l10n.muqamHatsFor(displayname),
+        help: l10n.muqamWearHatHelp(hatsMuqam.getLocalizedDisplayname()),
+        confirm: l10n.save,
+        initial: hatsMuqam.muqamHatsOf(user.id).map((h) => h.name),
       );
-      if (hat == null || hat.level == current?.level) return;
-      if (!context.mounted) return;
-      if (hat.level >= 100) {
-        final consent = await showOkCancelAlertDialog(
-          context: context,
-          title: l10n.areYouSure,
-          message: l10n.makeAdminDescription,
-        );
-        if (consent != OkCancelResult.ok) return;
-        if (!context.mounted) return;
-      }
+      if (pick == null || !context.mounted) return;
       await showFutureLoadingDialog(
         context: context,
-        future: () => user.setPower(hat.level),
+        future: () => hatsMuqam.setMuqamHatsWorn(user.id, pick.hats),
       );
       return;
     case _MemberActions.approve:

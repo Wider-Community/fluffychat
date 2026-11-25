@@ -132,7 +132,7 @@ class _MuqamDoorSheetState extends State<MuqamDoorSheet> {
     final client = Matrix.of(context).client;
     final joined = client.getRoomById(muqam.roomId);
     final isInside = joined?.membership == Membership.join;
-    final hat = isInside ? joined!.muqamOwnHat : muqam.newcomerHat;
+    final mine = isInside ? joined!.muqamMyHats : const <MuqamHat>[];
     final request = client.muqamRequestFor(muqam.roomId);
 
     final children = <Widget>[
@@ -163,7 +163,7 @@ class _MuqamDoorSheetState extends State<MuqamDoorSheet> {
         Text(muqam.topic!, style: theme.textTheme.bodyLarge),
       ],
       const SizedBox(height: 20),
-      if (hat != null) _HatPanel(hat: hat, inside: isInside),
+      _HatPanel(hats: muqam.hats, mine: mine),
     ];
 
     if (isInside) {
@@ -376,18 +376,18 @@ class _Chip extends StatelessWidget {
   }
 }
 
+/// The hats people wear in this MUQAM, and yours once you are in.
 class _HatPanel extends StatelessWidget {
-  final MuqamHat hat;
-  final bool inside;
+  final List<MuqamHat> hats;
+  final List<MuqamHat> mine;
 
-  const _HatPanel({required this.hat, required this.inside});
+  const _HatPanel({required this.hats, required this.mine});
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final name = hat.localizedName(context);
-    final sees = hat.localizedSees(context);
+    final fg = theme.colorScheme.onPrimaryContainer;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -398,31 +398,26 @@ class _HatPanel extends StatelessWidget {
         crossAxisAlignment: .start,
         spacing: 12,
         children: [
-          Icon(
-            Icons.workspace_premium_outlined,
-            color: theme.colorScheme.onPrimaryContainer,
-          ),
+          Icon(Icons.workspace_premium_outlined, color: fg),
           Expanded(
             child: Column(
               crossAxisAlignment: .start,
-              spacing: 4,
+              spacing: 6,
               children: [
                 Text(
-                  inside
-                      ? l10n.muqamYouWear(name)
-                      : l10n.muqamYouWillWear(name),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
+                  mine.isNotEmpty
+                      ? l10n.muqamYourHat(
+                          mine.map((h) => h.localizedName(context)).join(' · '),
+                        )
+                      : l10n.muqamHatsInThis,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: fg),
                 ),
-                if (sees != null)
-                  Text(
-                    sees,
-                    style: TextStyle(
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                  ),
+                Text(
+                  hats.isEmpty
+                      ? l10n.muqamNoHatsHere
+                      : hats.map((h) => h.localizedName(context)).join(' · '),
+                  style: TextStyle(color: fg),
+                ),
               ],
             ),
           ),

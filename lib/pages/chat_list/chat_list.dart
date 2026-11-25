@@ -18,6 +18,7 @@ import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/muqam_directory.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/show_scaffold_dialog.dart';
 import 'package:fluffychat/utils/show_update_snackbar.dart';
@@ -119,6 +120,28 @@ class ChatListController extends State<ChatList>
 
   StreamSubscription? _muqamRequestsSubscription;
 
+  bool _hatMuqamsRunning = false, _hatMuqamsAgain = false;
+
+  /// Runs [Client.syncMuqamHatMuqams] one at a time, once more if state
+  /// changed while it ran.
+  Future<void> _syncHatMuqams(Client client) async {
+    if (_hatMuqamsRunning) {
+      _hatMuqamsAgain = true;
+      return;
+    }
+    _hatMuqamsRunning = true;
+    try {
+      do {
+        _hatMuqamsAgain = false;
+        await client.syncMuqamHatMuqams();
+      } while (_hatMuqamsAgain);
+    } catch (e, s) {
+      Logs().w('MUQAM: could not follow hats into their MUQAM', e, s);
+    } finally {
+      _hatMuqamsRunning = false;
+    }
+  }
+
   /// MUQAM: Ctrl+Shift+T opens the MUQAM switcher.
   bool _onMuqamShortcut(KeyEvent event) {
     if (event is! KeyDownEvent ||
@@ -141,6 +164,15 @@ class ChatListController extends State<ChatList>
   /// the MUQAM. When they decline it, say so.
   Future<void> _onMuqamRequestUpdate(SyncUpdate update) async {
     final client = Matrix.of(context).client;
+    // MUQAM: follow your hats into each hat's own MUQAM.
+    if (update.rooms?.join?.values.any(
+          (r) =>
+              r.state?.isNotEmpty == true ||
+              r.timeline?.events?.any((e) => e.stateKey != null) == true,
+        ) ==
+        true) {
+      _syncHatMuqams(client);
+    }
     final requests = {for (final r in client.muqamRequests) r.roomId: r};
     if (requests.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -495,6 +527,9 @@ class ChatListController extends State<ChatList>
     _muqamRequestsSubscription = Matrix.of(
       context,
     ).client.onSync.stream.listen(_onMuqamRequestUpdate);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncHatMuqams(Matrix.of(context).client);
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.activeSpace != null) {

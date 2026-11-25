@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/pages/muqam_hats/muqam_hat_picker.dart';
 import 'package:fluffychat/utils/muqam_directory.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -44,14 +46,29 @@ class MuqamRequestsPage extends StatelessWidget {
                       child: CircularProgressIndicator.adaptive(),
                     );
                   }
-                  if (knocks.isEmpty) {
+                  final asks = room.canGiveMuqamHats
+                      ? room.muqamHatAsks
+                      : <MuqamHatAsk>[];
+                  if (knocks.isEmpty && asks.isEmpty) {
                     return Center(child: Text(l10n.muqamNoRequests));
                   }
+                  final title = Theme.of(context).textTheme.titleSmall;
                   return ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      for (final user in knocks)
-                        _RequestCard(room: room, user: user),
+                      if (knocks.isNotEmpty) ...[
+                        Text(l10n.muqamRequestToJoin, style: title),
+                        const SizedBox(height: 8),
+                        for (final user in knocks)
+                          _RequestCard(room: room, user: user),
+                      ],
+                      if (asks.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(l10n.muqamHatAsksTitle, style: title),
+                        const SizedBox(height: 8),
+                        for (final ask in asks)
+                          _HatAskCard(room: room, ask: ask),
+                      ],
                     ],
                   );
                 },
@@ -144,6 +161,102 @@ class _RequestCard extends StatelessWidget {
                     context: context,
                     future: () => room.invite(user.id),
                   ),
+                  child: Text(l10n.muqamAccept),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Someone asks for hats: ones the MUQAM has, or new ones. Approving can
+/// change the pick first.
+class _HatAskCard extends StatelessWidget {
+  final Room room;
+  final MuqamHatAsk ask;
+
+  const _HatAskCard({required this.room, required this.ask});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    final user = room.unsafeGetUserFromMemoryOrFallback(ask.userId);
+    final name = user.calcDisplayname();
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 10,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Avatar(mxContent: user.avatarUrl, name: name),
+                Expanded(
+                  child: Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final hat in ask.hats)
+                  Chip(
+                    avatar: const Icon(Icons.workspace_premium_outlined),
+                    label: Text(
+                      room.muqamHatNamed(hat) == null
+                          ? '$hat · ${l10n.muqamNewHatMark}'
+                          : room.muqamHatNamed(hat)!.localizedName(context),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+            if (ask.message != null)
+              Text('“${ask.message}”', style: theme.textTheme.bodyMedium),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => showFutureLoadingDialog(
+                    context: context,
+                    future: () => room.declineMuqamHatAsk(ask.userId),
+                  ),
+                  child: Text(l10n.muqamDecline),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final pick = await showMuqamHatPicker(
+                      context,
+                      muqam: room,
+                      title: l10n.muqamHatsFor(name),
+                      help: l10n.muqamWearHatHelp(
+                        room.getLocalizedDisplayname(),
+                      ),
+                      confirm: l10n.muqamAccept,
+                      initial: {
+                        ...room.muqamHatsOf(ask.userId).map((h) => h.name),
+                        ...ask.hats,
+                      },
+                    );
+                    if (pick == null || !context.mounted) return;
+                    await showFutureLoadingDialog(
+                      context: context,
+                      future: () =>
+                          room.setMuqamHatsWorn(ask.userId, pick.hats),
+                    );
+                  },
                   child: Text(l10n.muqamAccept),
                 ),
               ],

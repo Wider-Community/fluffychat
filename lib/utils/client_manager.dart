@@ -134,6 +134,8 @@ abstract class ClientManager {
         // MUQAM: hats show in every room of a MUQAM, before the MUQAM itself
         // is opened, so its hats and power levels load with the room list.
         muqamHatsEventType,
+        muqamWornEventType,
+        muqamHatAskEventType,
         EventTypes.RoomPowerLevels,
         EventTypes.SpaceParent,
       },

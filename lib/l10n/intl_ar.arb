@@ -2784,22 +2784,22 @@
     "muqamHaveAccount": "لديك حساب بالفعل؟",
     "passwordChangedSignInWithUserName": "تم تغيير كلمة المرور. سجّل الدخول باسم المستخدم وكلمة المرور الجديدة.",
     "muqamHats": "القبعات",
-    "muqamHatsDescription": "القبعة التي يرتديها كل شخص في هذا المُقام وما تتيح له رؤيته",
-    "muqamYourHat": "قبعتك: {hat}",
+    "muqamHatsDescription": "القبعات التي يرتديها الناس في هذا المُقام",
+    "muqamYourHat": "قبعاتك: {hats}",
     "muqamMessageAs": "اكتب في {room} بصفتك {hat}",
-    "muqamGiveHat": "امنح قبعة",
+    "muqamGiveHat": "غيّر القبعات",
     "muqamAddHat": "أضف قبعة",
     "muqamEditHat": "عدّل القبعة",
     "muqamRemoveHat": "احذف القبعة",
     "muqamHatName": "الاسم",
     "muqamHatNameAr": "الاسم بالعربية",
-    "muqamHatSees": "ما تتيح رؤيته",
-    "muqamHatSeesAr": "ما تتيح رؤيته، بالعربية",
+    "muqamHatSees": "ما دورها",
+    "muqamHatSeesAr": "ما دورها، بالعربية",
     "muqamHatLevel": "مستوى الصلاحية (من 0 إلى 100)",
     "muqamHatLevelTaken": "توجد قبعة أخرى بهذا المستوى.",
-    "muqamNoHats": "لا قبعات في هذا المُقام بعد. يظهر الأعضاء كمالك أو مشرف أو عضو.",
+    "muqamNoHats": "لا قبعات بعد. يمكن لأي عضو إنشاء قبعة، ويوافق عليها أحد المالكين.",
     "muqamStartWithDefaultHats": "ابدأ بمالك ومشرف وعضو",
-    "muqamHatsLevelHelp": "يرتدي الشخص أعلى قبعة عند مستوى صلاحيته في هذا المُقام أو دونه.",
+    "muqamHatsLevelHelp": "القبعة هي الدور الذي يؤديه الشخص هنا، مثل التسويق أو التطوير. ومن يرتدون القبعة نفسها في أي مُقام يلتقون أيضًا في مُقام تلك القبعة.",
     "muqamPeopleWithHat": "{count, plural, =0{لا أحد} =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
     "muqamPageTitle": "المُقامات",
     "muqamOpenTab": "المتاحة ({count})",
@@ -2824,8 +2824,8 @@
     "muqamWaitingForYou": "بانتظارك",
     "muqamYouWillWear": "سترتدي قبعة {hat}",
     "muqamYouWear": "ترتدي قبعة {hat}",
-    "muqamRoomsYouGet": "الغرف التي ستحصل عليها",
-    "muqamRoomsHidden": "سترى غرفه بعد دخولك.",
+    "muqamRoomsYouGet": "المجموعات التي ستحصل عليها",
+    "muqamRoomsHidden": "سترى مجموعاته بعد دخولك.",
     "muqamJoinAndEnter": "انضم وادخل",
     "muqamEnter": "ادخل",
     "muqamLeaveAnyTime": "يمكنك المغادرة متى شئت من المُقامات · المنضم إليها.",
@@ -2838,7 +2838,7 @@
     "muqamPleaseAcceptCharter": "اقبل الميثاق لإرسال طلبك.",
     "muqamSendRequest": "أرسل الطلب",
     "muqamWhatHappensNext": "ماذا بعد",
-    "muqamNextSteps": "يراجع المالكون طلبك، وعادةً يردّون خلال يومين. سترى ردّهم هنا، وحين يقبلونه تدخل بقبعتك.",
+    "muqamNextSteps": "يراجع المالكون طلبك، وعادةً يردّون خلال يومين. سترى ردّهم هنا. وبعد دخولك يمكنك طلب قبعاتك.",
     "muqamRequestSent": "أُرسل الطلب",
     "muqamOwnersReview": "يراجعه المالكون",
     "muqamDecision": "القرار",
@@ -2859,5 +2859,84 @@
     "muqamSwitch": "بدّل المُقام",
     "muqamSearchIn": "ابحث في {muqam}",
     "muqamCurrent": "الحالي",
-    "muqamNoMuqamYet": "لم تنضم إلى أي مُقام بعد."
+    "muqamNoMuqamYet": "لم تنضم إلى أي مُقام بعد.",
+    "@muqamYourHat": {
+        "placeholders": {
+            "hats": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamNoHatYet": "لا قبعة بعد",
+    "muqamAskForHat": "اطلب قبعة",
+    "muqamWearHat": "ارتدِ قبعة",
+    "muqamAskForHatHelp": "اختر القبعات التي تؤديها في {muqam}، أو أنشئ قبعة جديدة. يوافق عليها أحد المالكين.",
+    "@muqamAskForHatHelp": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamWearHatHelp": "اختر القبعات التي تؤديها في {muqam}، أو أنشئ قبعة جديدة.",
+    "@muqamWearHatHelp": {
+        "placeholders": {
+            "muqam": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamNewHat": "قبعة جديدة، مثل التسويق",
+    "muqamAskSend": "اطلب",
+    "muqamHatAskWaiting": "بانتظار موافقة مالك: {hats}",
+    "@muqamHatAskWaiting": {
+        "placeholders": {
+            "hats": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamWithdrawAsk": "اسحب الطلب",
+    "muqamHatsToApprove": "{count, plural, =1{قبعة بانتظار الموافقة} other{{count} قبعات بانتظار الموافقة}}",
+    "@muqamHatsToApprove": {
+        "type": "text",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "muqamHatAsksTitle": "قبعات بانتظار الموافقة",
+    "muqamNewHatMark": "جديدة",
+    "muqamHatsFor": "قبعات {name}",
+    "@muqamHatsFor": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamHatMuqamHelp": "كل من يرتدي قبعة {hat} في أي مُقام",
+    "@muqamHatMuqamHelp": {
+        "placeholders": {
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamSpeakAs": "تحدّث بصفة",
+    "muqamHatsInThis": "القبعات في هذا المُقام",
+    "muqamNoHatsHere": "لا قبعات بعد. بعد دخولك يمكنك إنشاء واحدة.",
+    "muqamWithHat": "{name} · {hat}",
+    "@muqamWithHat": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "hat": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamHatNameTaken": "في هذا المُقام قبعة بهذا الاسم."
 }

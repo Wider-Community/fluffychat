@@ -330,7 +330,7 @@ class _JoinedCard extends StatelessWidget {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final name = room.getLocalizedDisplayname(MatrixLocals(l10n));
-    final hat = room.muqamOwnHat;
+    final hats = room.muqamMyHats;
     final kind = room.muqamInfo.kind;
     final last = _lastActivity(room);
     final unread = _unread(room);
@@ -381,8 +381,10 @@ class _JoinedCard extends StatelessWidget {
                 ),
                 Text(
                   [
-                    if (hat != null)
-                      l10n.muqamYouWear(hat.localizedName(context)),
+                    if (hats.isNotEmpty)
+                      l10n.muqamYourHat(
+                        hats.map((h) => h.localizedName(context)).join(', '),
+                      ),
                     if (kind != null) muqamKindName(context, kind),
                     if (last.millisecondsSinceEpoch > 0)
                       last.localizedTimeShort(context),

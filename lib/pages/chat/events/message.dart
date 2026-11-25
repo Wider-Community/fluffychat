@@ -14,6 +14,7 @@ import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/file_description.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/member_actions_popup_menu_button.dart';
@@ -346,12 +347,21 @@ class Message extends StatelessWidget {
                                     FutureBuilder<User?>(
                                       future: event.fetchSenderUser(),
                                       builder: (context, snapshot) {
-                                        final displayname =
+                                        final name =
                                             snapshot.data?.calcDisplayname() ??
                                             sender.calcDisplayname();
+                                        // MUQAM: the hat the message was
+                                        // sent as.
+                                        final hat = MuqamMessageHat.of(event);
+                                        final displayname = hat == null
+                                            ? name
+                                            : L10n.of(context).muqamWithHat(
+                                                name,
+                                                hat.localizedName(context),
+                                              );
                                         return ConstrainedBox(
                                           constraints: BoxConstraints(
-                                            maxWidth: 200,
+                                            maxWidth: 280,
                                           ),
                                           child: Text(
                                             displayname,

@@ -100,7 +100,6 @@ class MuqamListing {
   });
 
   /// The hat a newcomer wears: the lowest one.
-  MuqamHat? get newcomerHat => hats.lastOrNull;
 }
 
 /// Every MUQAM listed in the directory, each read before joining. A MUQAM
@@ -141,7 +140,7 @@ Future<MuqamListing> _listing(Client client, PublishedRoomsChunk chunk) async {
   final rooms = <String>[];
   final joined = client.getRoomById(chunk.roomId);
   if (joined != null && joined.membership == Membership.join) {
-    hats = joined.muqamOwnHats;
+    hats = joined.muqamHatList;
     info = joined.muqamInfo;
   } else if (chunk.worldReadable) {
     try {
@@ -150,8 +149,7 @@ Future<MuqamListing> _listing(Client client, PublishedRoomsChunk chunk) async {
           state.firstWhereOrNull((e) => e.type == type)?.content;
       final list = content(muqamHatsEventType)?['hats'];
       if (list is List) {
-        hats = list.map(MuqamHat.fromJson).nonNulls.toList()
-          ..sort((a, b) => b.level.compareTo(a.level));
+        hats = list.map(MuqamHat.fromJson).nonNulls.toList();
       }
       info = MuqamInfo.fromJson(content(muqamInfoEventType));
     } catch (e) {
@@ -271,7 +269,6 @@ extension MuqamRequests on Client {
         name: muqam.name,
         sentAt: DateTime.now(),
         message: text == null || text.isEmpty ? null : text,
-        hat: muqam.newcomerHat?.name,
       ),
     ]);
   }
