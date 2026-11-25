@@ -13,6 +13,7 @@ import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/utils/string_color.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
@@ -143,9 +144,8 @@ class _SpaceViewState extends State<SpaceView> {
     } catch (e, s) {
       Logs().w('Unable to load hierarchy', e, s);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
       setState(() {
         _isLoading = false;
       });
@@ -466,6 +466,10 @@ class _SpaceViewState extends State<SpaceView> {
                         ),
                       ),
                     ),
+                    // MUQAM: the MUQAM's name, and the hat you wear in it.
+                    SliverToBoxAdapter(
+                      child: _MuqamSpaceHeader(room: room, name: displayname),
+                    ),
                     SliverList.builder(
                       itemCount: _discoveredChildren.length + 1,
                       itemBuilder: (context, i) {
@@ -639,6 +643,68 @@ class _SpaceViewState extends State<SpaceView> {
                 );
               },
             ),
+    );
+  }
+}
+
+/// MUQAM: the MUQAM's name, with the hat you wear in it under the name.
+class _MuqamSpaceHeader extends StatelessWidget {
+  final Room room;
+  final String name;
+
+  const _MuqamSpaceHeader({required this.room, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hat = room.muqamOwnHat;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        spacing: 6,
+        children: [
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+          ),
+          if (hat != null)
+            Tooltip(
+              message: hat.localizedSees(context) ?? '',
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 6,
+                  children: [
+                    Icon(
+                      Icons.workspace_premium_outlined,
+                      size: 16,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                    Text(
+                      L10n.of(context).muqamYourHat(hat.localizedName(context)),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

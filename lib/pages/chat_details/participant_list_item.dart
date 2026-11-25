@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/widgets/member_actions_popup_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -28,16 +29,21 @@ class ParticipantListItem extends StatelessWidget {
       Membership.leave => L10n.of(context).leftTheChat,
     };
 
-    final permissionBatch = switch (user.powerLevel.role) {
-      PowerLevelRole.user => null,
-      PowerLevelRole.moderator => L10n.of(context).moderator,
-      PowerLevelRole.admin => L10n.of(context).admin,
-      PowerLevelRole.owner => L10n.of(context).owner,
-    };
+    // MUQAM: in a MUQAM with hats, show the hat the person wears there.
+    final hat = user.room.muqamHatOf(user.id);
+    final permissionBatch = hat != null
+        ? hat.localizedName(context)
+        : switch (user.powerLevel.role) {
+            PowerLevelRole.user => null,
+            PowerLevelRole.moderator => L10n.of(context).moderator,
+            PowerLevelRole.admin => L10n.of(context).admin,
+            PowerLevelRole.owner => L10n.of(context).owner,
+          };
 
-    final isAdminOrOwner =
-        user.powerLevel.role == PowerLevelRole.admin ||
-        user.powerLevel.role == PowerLevelRole.owner;
+    final isAdminOrOwner = hat != null
+        ? hat.level >= 100
+        : user.powerLevel.role == PowerLevelRole.admin ||
+              user.powerLevel.role == PowerLevelRole.owner;
 
     return ListTile(
       onTap: () => showMemberActionsPopupMenu(context: context, user: user),

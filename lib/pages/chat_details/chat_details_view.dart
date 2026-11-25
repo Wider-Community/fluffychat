@@ -395,6 +395,28 @@ class ChatDetailsView extends StatelessWidget {
                               '/rooms/${room.id}/details/permissions',
                             ),
                           ),
+                          // MUQAM: the hats of a MUQAM and what each lets people see.
+                          if (room.isSpace)
+                            ListTile(
+                              title: Text(L10n.of(context).muqamHats),
+                              subtitle: Text(
+                                L10n.of(context).muqamHatsDescription,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor:
+                                    theme.colorScheme.surfaceContainer,
+                                foregroundColor: iconColor,
+                                child: const Icon(
+                                  Icons.workspace_premium_outlined,
+                                ),
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_outlined,
+                              ),
+                              onTap: () => context.push(
+                                '/rooms/${room.id}/details/hats',
+                              ),
+                            ),
                         ],
                         Divider(color: theme.dividerColor),
                         ListTile(

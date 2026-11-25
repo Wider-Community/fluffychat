@@ -8,6 +8,8 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/recording_input_row.dart';
 import 'package:fluffychat/pages/chat/recording_view_model.dart';
+import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/other_party_can_receive.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -304,7 +306,7 @@ class ChatInputRow extends StatelessWidget {
                             top: 3.0,
                           ),
                           counter: const SizedBox.shrink(),
-                          hintText: L10n.of(context).typeYourMessageHere,
+                          hintText: _muqamHint(context, controller.room),
                           hintMaxLines: 1,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -386,6 +388,17 @@ class ChatInputRow extends StatelessWidget {
       },
     );
   }
+}
+
+/// MUQAM: in a MUQAM with hats, the composer says who you speak as.
+String _muqamHint(BuildContext context, Room room) {
+  final l10n = L10n.of(context);
+  final hat = room.muqamOwnHat;
+  if (hat == null) return l10n.typeYourMessageHere;
+  return l10n.muqamMessageAs(
+    room.getLocalizedDisplayname(MatrixLocals(l10n)),
+    hat.localizedName(context),
+  );
 }
 
 class _ChatAccountPicker extends StatelessWidget {

@@ -20,6 +20,7 @@ import 'package:fluffychat/pages/device_settings/device_settings.dart';
 import 'package:fluffychat/pages/intro/intro_page_presenter.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
 import 'package:fluffychat/pages/login/login.dart';
+import 'package:fluffychat/pages/muqam_hats/muqam_hats_page.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat.dart';
 import 'package:fluffychat/pages/register/register.dart';
@@ -485,6 +486,15 @@ abstract class AppRoutes {
                         context,
                         state,
                         const ChatPermissionsSettings(),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'hats',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        MuqamHatsPage(roomId: state.pathParameters['roomid']!),
                       ),
                       redirect: loggedOutRedirect,
                     ),

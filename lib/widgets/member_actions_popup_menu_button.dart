@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/widgets/permission_slider_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -24,6 +25,9 @@ Future<void> showMemberActionsPopupMenu({
   final theme = Theme.of(context);
   final displayname = user.calcDisplayname();
   final isMe = user.room.client.userID == user.id;
+  // MUQAM: in a MUQAM with hats, owners give hats instead of the plain
+  // admin and moderator actions.
+  final muqamHats = user.room.isSpace ? user.room.muqamOwnHats : <MuqamHat>[];
 
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
 
@@ -85,7 +89,18 @@ Future<void> showMemberActionsPopupMenu({
             ],
           ),
         ),
-      if (user.canChangeUserPowerLevel) ...[
+      if (user.canChangeUserPowerLevel && muqamHats.isNotEmpty)
+        PopupMenuItem(
+          value: _MemberActions.giveHat,
+          child: Row(
+            children: [
+              const Icon(Icons.workspace_premium_outlined),
+              const SizedBox(width: 18),
+              Text(l10n.muqamGiveHat),
+            ],
+          ),
+        ),
+      if (user.canChangeUserPowerLevel && muqamHats.isEmpty) ...[
         if (user.powerLevel.level < 100)
           PopupMenuItem(
             value: _MemberActions.makeAdmin,
@@ -243,6 +258,48 @@ Future<void> showMemberActionsPopupMenu({
         future: () => user.setPower(power),
       );
       return;
+    case _MemberActions.giveHat:
+      final ownLevel = user.room.ownPowerLevel.level;
+      final current = user.room.muqamHatOf(user.id);
+      final hat = await showDialog<MuqamHat>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.muqamGiveHat),
+          children: [
+            for (final hat in muqamHats.where((h) => h.level <= ownLevel))
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(context).pop(hat),
+                child: ListTile(
+                  leading: Icon(
+                    hat.level == current?.level
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(hat.localizedName(context)),
+                  subtitle: hat.localizedSees(context) == null
+                      ? null
+                      : Text(hat.localizedSees(context)!),
+                ),
+              ),
+          ],
+        ),
+      );
+      if (hat == null || hat.level == current?.level) return;
+      if (!context.mounted) return;
+      if (hat.level >= 100) {
+        final consent = await showOkCancelAlertDialog(
+          context: context,
+          title: l10n.areYouSure,
+          message: l10n.makeAdminDescription,
+        );
+        if (consent != OkCancelResult.ok) return;
+        if (!context.mounted) return;
+      }
+      await showFutureLoadingDialog(
+        context: context,
+        future: () => user.setPower(hat.level),
+      );
+      return;
     case _MemberActions.approve:
       await showFutureLoadingDialog(
         context: context,
@@ -365,6 +422,7 @@ enum _MemberActions {
   info,
   mention,
   setPowerLevel,
+  giveHat,
   makeAdmin,
   makeModerator,
   removeAdmin,

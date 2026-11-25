@@ -11,6 +11,7 @@ import 'package:fluffychat/utils/custom_http_client.dart';
 import 'package:fluffychat/utils/custom_image_resizer.dart';
 import 'package:fluffychat/utils/init_with_restore.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call_member.dart';
+import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/notification_background_handler.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:flutter/foundation.dart';
@@ -130,6 +131,11 @@ abstract class ClientManager {
         'im.ponies.room_emotes',
         // To display call state in chat list
         MatrixRtcCallMember.eventType,
+        // MUQAM: hats show in every room of a MUQAM, before the MUQAM itself
+        // is opened, so its hats and power levels load with the room list.
+        muqamHatsEventType,
+        EventTypes.RoomPowerLevels,
+        EventTypes.SpaceParent,
       },
       customImageResizer: PlatformInfos.supportsCustomImageResizer
           ? customImageResizer
