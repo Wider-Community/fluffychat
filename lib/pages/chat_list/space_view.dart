@@ -10,6 +10,7 @@ import 'package:collection/collection.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
+import 'package:fluffychat/pages/chat_list/muqam_switcher.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -144,8 +145,9 @@ class _SpaceViewState extends State<SpaceView> {
     } catch (e, s) {
       Logs().w('Unable to load hierarchy', e, s);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
       setState(() {
         _isLoading = false;
       });
@@ -403,7 +405,8 @@ class _SpaceViewState extends State<SpaceView> {
                             borderRadius: BorderRadius.circular(99),
                           ),
                           contentPadding: EdgeInsets.zero,
-                          hintText: L10n.of(context).search,
+                          // MUQAM: search stays inside the open MUQAM.
+                          hintText: L10n.of(context).muqamSearchIn(displayname),
                           hintStyle: TextStyle(
                             color: theme.colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.normal,
@@ -658,6 +661,9 @@ class _MuqamSpaceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hat = room.muqamOwnHat;
+    final requests = room.canInvite
+        ? room.getParticipants([Membership.knock]).length
+        : 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
@@ -665,11 +671,31 @@ class _MuqamSpaceHeader extends StatelessWidget {
         mainAxisSize: .min,
         spacing: 6,
         children: [
-          Text(
-            name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+          // Tapping the name opens the switcher, as on the phone header.
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => showMuqamSwitcher(
+              context,
+              activeSpaceId: room.id,
+              onPick: (id) => context.go('/rooms?spaceId=$id'),
+            ),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
           ),
           if (hat != null)
             Tooltip(
@@ -702,6 +728,13 @@ class _MuqamSpaceHeader extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          if (requests > 0)
+            ActionChip(
+              avatar: const Icon(Icons.how_to_reg_outlined, size: 18),
+              label: Text(L10n.of(context).muqamRequestsToJoin(requests)),
+              onPressed: () =>
+                  context.push('/rooms/${room.id}/details/requests'),
             ),
         ],
       ),

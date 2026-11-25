@@ -8,6 +8,7 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/navi_rail_item.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/muqam_directory.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -38,11 +39,16 @@ class SpacesNavigationRail extends StatelessWidget {
         child: StreamBuilder(
           key: ValueKey(client.userID.toString()),
           stream: client.onSync.stream
-              .where((s) => s.hasRoomUpdate)
+              .where((s) => s.hasRoomUpdate || s.accountData != null)
               .rateLimit(const Duration(seconds: 1)),
           builder: (context, _) {
             final allSpaces = client.rooms
                 .where((room) => room.isSpace && room.membership == .join)
+                .toList();
+            // MUQAM: requests to join still waiting show on the rail too.
+            final joinedIds = allSpaces.map((s) => s.id).toSet();
+            final pending = client.muqamRequests
+                .where((r) => !joinedIds.contains(r.roomId))
                 .toList();
 
             return SizedBox(
@@ -55,7 +61,7 @@ class SpacesNavigationRail extends StatelessWidget {
                     child: ListView.builder(
                       padding: EdgeInsets.symmetric(vertical: 4),
                       scrollDirection: Axis.vertical,
-                      itemCount: allSpaces.length + 2,
+                      itemCount: allSpaces.length + pending.length + 3,
                       itemBuilder: (context, i) {
                         if (i == 0) {
                           return NaviRailItem(
@@ -74,6 +80,48 @@ class SpacesNavigationRail extends StatelessWidget {
                           );
                         }
                         i--;
+                        if (i >= allSpaces.length + 2) {
+                          final request = pending[i - allSpaces.length - 2];
+                          return NaviRailItem(
+                            isSelected: false,
+                            onTap: () => context.go('/rooms/muqam'),
+                            toolTip:
+                                '${request.name} · ${L10n.of(context).muqamDoorPending}',
+                            icon: Opacity(
+                              opacity: 0.55,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Avatar(
+                                    name: request.name,
+                                    borderRadius: BorderRadius.circular(
+                                      AppConfig.spaceBorderRadius,
+                                    ),
+                                  ),
+                                  const PositionedDirectional(
+                                    end: -4,
+                                    bottom: -4,
+                                    child: Icon(
+                                      Icons.hourglass_top_outlined,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                        if (i == allSpaces.length + 1) {
+                          return NaviRailItem(
+                            isSelected: false,
+                            onTap: () => context.go('/rooms/muqam'),
+                            icon: const Padding(
+                              padding: EdgeInsets.all(12.0),
+                              child: Icon(Icons.travel_explore_outlined),
+                            ),
+                            toolTip: L10n.of(context).muqamFindMuqam,
+                          );
+                        }
                         if (i == allSpaces.length) {
                           return NaviRailItem(
                             isSelected: false,

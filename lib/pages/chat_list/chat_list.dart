@@ -13,9 +13,11 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/chat_list_view.dart';
+import 'package:fluffychat/pages/chat_list/muqam_switcher.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
+import 'package:fluffychat/utils/muqam_directory.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/show_scaffold_dialog.dart';
 import 'package:fluffychat/utils/show_update_snackbar.dart';
@@ -92,6 +94,8 @@ class ChatListController extends State<ChatList>
   String? get activeSpaceId => _activeSpaceId;
 
   Future<void> setActiveSpace(String spaceId) async {
+    // MUQAM: the MUQAM you used last opens again next time.
+    Matrix.of(context).store.setString(_lastMuqamKey, spaceId);
     await Matrix.of(context).client.getRoomById(spaceId)!.postLoad();
     if (!mounted) return;
     if (!FluffyThemes.isColumnMode(context) &&
@@ -104,9 +108,67 @@ class ChatListController extends State<ChatList>
     });
   }
 
-  void clearActiveSpace() => setState(() {
-    _activeSpaceId = null;
-  });
+  void clearActiveSpace() {
+    Matrix.of(context).store.remove(_lastMuqamKey);
+    setState(() {
+      _activeSpaceId = null;
+    });
+  }
+
+  static const String _lastMuqamKey = 'community.wider.muqam.last';
+
+  StreamSubscription? _muqamRequestsSubscription;
+
+  /// MUQAM: Ctrl+Shift+T opens the MUQAM switcher.
+  bool _onMuqamShortcut(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyT ||
+        !HardwareKeyboard.instance.isShiftPressed ||
+        !(HardwareKeyboard.instance.isControlPressed ||
+            HardwareKeyboard.instance.isMetaPressed)) {
+      return false;
+    }
+    if (!mounted) return false;
+    showMuqamSwitcher(
+      context,
+      activeSpaceId: activeSpaceId,
+      onPick: (id) => context.go('/rooms?spaceId=$id'),
+    );
+    return true;
+  }
+
+  /// MUQAM: when owners accept a request to join, the invite arrives: enter
+  /// the MUQAM. When they decline it, say so.
+  Future<void> _onMuqamRequestUpdate(SyncUpdate update) async {
+    final client = Matrix.of(context).client;
+    final requests = {for (final r in client.muqamRequests) r.roomId: r};
+    if (requests.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = L10n.of(context);
+    for (final roomId in update.rooms?.invite?.keys ?? const <String>[]) {
+      final request = requests[roomId];
+      if (request == null) continue;
+      try {
+        await client.joinRoom(roomId);
+        await client.forgetMuqamRequest(roomId);
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.muqamYouAreIn(request.name))),
+        );
+      } catch (e) {
+        Logs().w('MUQAM: could not enter $roomId', e);
+      }
+    }
+    for (final roomId in update.rooms?.leave?.keys ?? const <String>[]) {
+      final request = requests[roomId];
+      if (request == null) continue;
+      final status = await client.muqamRequestStatus(roomId);
+      if (status.state == MuqamRequestState.declined) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.muqamRequestWasDeclined(request.name))),
+        );
+      }
+    }
+  }
 
   Future<void> _onCallEvent(CallEvent? event) async {
     switch (event) {
@@ -429,9 +491,24 @@ class ChatListController extends State<ChatList>
       });
     }
 
+    HardwareKeyboard.instance.addHandler(_onMuqamShortcut);
+    _muqamRequestsSubscription = Matrix.of(
+      context,
+    ).client.onSync.stream.listen(_onMuqamRequestUpdate);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.activeSpace != null) {
         setActiveSpace(widget.activeSpace!);
+      } else if (mounted) {
+        final last = Matrix.of(context).store.getString(_lastMuqamKey);
+        final space = last == null
+            ? null
+            : Matrix.of(context).client.getRoomById(last);
+        if (space != null &&
+            space.isSpace &&
+            space.membership == Membership.join) {
+          setActiveSpace(space.id);
+        }
       }
       if (mounted) {
         searchServer = Matrix.of(
@@ -485,6 +562,8 @@ class ChatListController extends State<ChatList>
     _intentFileStreamSubscription?.cancel();
     _callEventSubscription?.cancel();
     _onRoomTagUpdate?.cancel();
+    _muqamRequestsSubscription?.cancel();
+    HardwareKeyboard.instance.removeHandler(_onMuqamShortcut);
     scrollController.removeListener(_onScroll);
     searchController.dispose();
     searchFocusNode.dispose();

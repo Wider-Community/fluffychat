@@ -21,6 +21,8 @@ import 'package:fluffychat/pages/intro/intro_page_presenter.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
 import 'package:fluffychat/pages/login/login.dart';
 import 'package:fluffychat/pages/muqam_hats/muqam_hats_page.dart';
+import 'package:fluffychat/pages/muqam_page/muqam_page.dart';
+import 'package:fluffychat/pages/muqam_page/muqam_requests_page.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat.dart';
 import 'package:fluffychat/pages/register/register.dart';
@@ -203,6 +205,17 @@ abstract class AppRoutes {
                 context,
                 state,
                 NewGroup(spaceId: state.uri.queryParameters['space_id']),
+              ),
+              redirect: loggedOutRedirect,
+            ),
+            GoRoute(
+              path: 'muqam',
+              pageBuilder: (context, state) => defaultPageBuilder(
+                context,
+                state,
+                MuqamPage(
+                  joinedFirst: state.uri.queryParameters['tab'] == 'joined',
+                ),
               ),
               redirect: loggedOutRedirect,
             ),
@@ -486,6 +499,17 @@ abstract class AppRoutes {
                         context,
                         state,
                         const ChatPermissionsSettings(),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'requests',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        MuqamRequestsPage(
+                          roomId: state.pathParameters['roomid']!,
+                        ),
                       ),
                       redirect: loggedOutRedirect,
                     ),
