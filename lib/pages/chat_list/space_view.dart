@@ -12,8 +12,10 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/muqam_switcher.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
+import 'package:fluffychat/pages/muqam_page/muqam_door_sheet.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
+import 'package:fluffychat/utils/muqam_directory.dart';
 import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/utils/string_color.dart';
@@ -156,6 +158,17 @@ class _SpaceViewState extends State<SpaceView> {
 
   Future<void> _joinChildRoom(SpaceRoomsChunk$2 item) async {
     final client = Matrix.of(context).client;
+    // MUQAM: a MUQAM inside this one opens its door: the hat you will wear,
+    // then join, or ask to join with the charter.
+    if (item.roomType == 'm.space') {
+      final listing = await showFutureLoadingDialog(
+        context: context,
+        future: () => loadMuqamChildListing(client, item),
+      );
+      final result = listing.result;
+      if (result != null && mounted) await showMuqamDoor(context, result);
+      return;
+    }
     final space = client.getRoomById(widget.spaceId);
     final via = space?.spaceChildren
         .firstWhereOrNull((child) => child.roomId == item.roomId)
@@ -534,6 +547,8 @@ class _SpaceViewState extends State<SpaceView> {
                                 ),
                                 onTap: joinedRoom != null
                                     ? () => widget.onChatTab(joinedRoom!)
+                                    : item.roomType == 'm.space'
+                                    ? () => _joinChildRoom(item)
                                     : null,
                                 onLongPress: joinedRoom != null
                                     ? () => _showSpaceChildEditMenu(
@@ -631,7 +646,24 @@ class _SpaceViewState extends State<SpaceView> {
                                     else
                                       TextButton(
                                         onPressed: () => _joinChildRoom(item),
-                                        child: Text(L10n.of(context).join),
+                                        child: Text(
+                                          item.roomType != 'm.space'
+                                              ? L10n.of(context).join
+                                              : Matrix.of(
+                                                      context,
+                                                    ).client.muqamRequestFor(
+                                                      item.roomId,
+                                                    ) !=
+                                                    null
+                                              ? L10n.of(
+                                                  context,
+                                                ).muqamDoorPending
+                                              : item.joinRule == 'knock'
+                                              ? L10n.of(
+                                                  context,
+                                                ).muqamRequestToJoin
+                                              : L10n.of(context).join,
+                                        ),
                                       ),
                                   ],
                                 ),

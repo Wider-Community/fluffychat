@@ -114,6 +114,27 @@ Future<List<MuqamListing>> loadMuqamDirectory(Client client) async {
   return Future.wait(spaces.map((chunk) => _listing(client, chunk)));
 }
 
+/// One MUQAM inside another, as the parent's room list shows it: read the
+/// same way as a MUQAM from the directory, so its door can open.
+Future<MuqamListing> loadMuqamChildListing(
+  Client client,
+  SpaceRoomsChunk$2 child,
+) => _listing(
+  client,
+  PublishedRoomsChunk(
+    avatarUrl: child.avatarUrl,
+    canonicalAlias: child.canonicalAlias,
+    guestCanJoin: child.guestCanJoin,
+    joinRule: child.joinRule,
+    name: child.name,
+    numJoinedMembers: child.numJoinedMembers,
+    roomId: child.roomId,
+    roomType: child.roomType,
+    topic: child.topic,
+    worldReadable: child.worldReadable,
+  ),
+);
+
 Future<MuqamListing> _listing(Client client, PublishedRoomsChunk chunk) async {
   var hats = const <MuqamHat>[];
   var info = const MuqamInfo();
