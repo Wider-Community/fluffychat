@@ -131,6 +131,7 @@ class ChatListController extends State<ChatList>
       return;
     }
     _hatMuqamsRunning = true;
+    Logs().i('MUQAM: dbg sync start');
     try {
       do {
         _hatMuqamsAgain = false;
@@ -165,9 +166,13 @@ class ChatListController extends State<ChatList>
   /// the MUQAM. When they decline it, say so.
   Future<void> _onMuqamRequestUpdate(SyncUpdate update) async {
     final client = Matrix.of(context).client;
+    Logs().i('MUQAM: dbg update invite=${update.rooms?.invite?.length} join=${update.rooms?.join?.length} running=$_hatMuqamsRunning');
     // MUQAM: follow your hats into each hat's own MUQAM, and into the
     // groups they open.
     if (update.rooms?.invite?.isNotEmpty == true ||
+        // You went into a group while its MUQAM still waits for you.
+        (update.rooms?.join?.isNotEmpty == true &&
+            client.rooms.any((r) => r.membership == Membership.invite)) ||
         update.rooms?.join?.values.any(
               (r) =>
                   r.state?.isNotEmpty == true ||

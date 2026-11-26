@@ -398,6 +398,41 @@ extension MuqamHatsRoom on Room {
     }
   }
 
+  /// Invites a person to this group and to the MUQAM it sits in (and the
+  /// MUQAM that one sits in), so a group invite never leaves someone in a
+  /// group without its MUQAM. Their app goes into the MUQAM by itself.
+  Future<void> inviteIntoMuqam(String userId) async {
+    await invite(userId);
+    var parents = spaceParents.map((p) => p.roomId).nonNulls.toList();
+    final seen = <String>{id};
+    for (var depth = 0; depth < 3 && parents.isNotEmpty; depth++) {
+      final next = <String>[];
+      for (final parentId in parents) {
+        if (!seen.add(parentId)) continue;
+        final space = client.getRoomById(parentId);
+        if (space == null ||
+            !space.isSpace ||
+            space.membership != Membership.join) {
+          continue;
+        }
+        final membership = space
+            .getState(EventTypes.RoomMember, userId)
+            ?.content
+            .tryGet<String>('membership');
+        if (membership == 'join') continue;
+        if (membership != 'invite' && space.canInvite) {
+          try {
+            await space.invite(userId);
+          } catch (e) {
+            Logs().w('MUQAM: could not invite $userId to $parentId', e);
+          }
+        }
+        next.addAll(space.spaceParents.map((p) => p.roomId).nonNulls);
+      }
+      parents = next;
+    }
+  }
+
   /// Owners: invites a person to the groups their hats open, and takes them
   /// out of the ones their hats no longer open.
   Future<void> _openMuqamHatGroups(
@@ -596,6 +631,26 @@ extension MuqamHatMuqams on Client {
             s.muqamHatOpensGroup(me, invite.id),
       );
       if (!opens) continue;
+      try {
+        await invite.join();
+      } catch (e) {
+        Logs().w('MUQAM: could not go into ${invite.id}', e);
+      }
+    }
+
+    // A MUQAM whose group you are already in: an owner invited you along
+    // with the group, so go in.
+    for (final invite in rooms.where(
+      (r) => r.membership == Membership.invite,
+    )) {
+      if (invite.membership != Membership.invite) continue;
+      final inGroup = rooms.any(
+        (g) =>
+            g.membership == Membership.join &&
+            g.spaceParents.any((p) => p.roomId == invite.id),
+      );
+      Logs().i('MUQAM: invite ${invite.id}, in one of its groups: $inGroup');
+      if (!inGroup) continue;
       try {
         await invite.join();
       } catch (e) {
