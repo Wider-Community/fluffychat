@@ -3145,5 +3145,20 @@
             }
         }
     },
-    "muqamHatNameTaken": "This MUQAM already has a hat with this name."
+    "muqamHatNameTaken": "This MUQAM already has a hat with this name.",
+    "muqamHatGroupMenu": "Hats that open this group",
+    "muqamHatGroupHelp": "Only people wearing one of these hats can join this group, and they join it by themselves. Untick all of them to open it to everyone in the MUQAM.",
+    "muqamHatGroupNoHats": "This MUQAM has no hats yet. Add one first, then choose it here.",
+    "muqamHatGroupFor": "For {hats}",
+    "@muqamHatGroupFor": {
+        "placeholders": {
+            "hats": {
+                "type": "String"
+            }
+        }
+    },
+    "muqamHatGroupOnly": "By hat",
+    "muqamSearchMessages": "Messages",
+    "muqamSearchNoMessages": "No messages found",
+    "muqamSearchEncrypted": "Messages in encrypted groups are not searched here."
 }

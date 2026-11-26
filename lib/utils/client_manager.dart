@@ -136,6 +136,7 @@ abstract class ClientManager {
         muqamHatsEventType,
         muqamWornEventType,
         muqamHatAskEventType,
+        muqamHatGroupEventType,
         EventTypes.RoomPowerLevels,
         EventTypes.SpaceParent,
       },

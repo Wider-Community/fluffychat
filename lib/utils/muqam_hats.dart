@@ -40,6 +40,11 @@ const muqamHatsEventType = 'community.wider.muqam.hats';
 const muqamWornEventType = 'community.wider.muqam.worn';
 const muqamHatAskEventType = 'community.wider.muqam.hat_ask';
 const muqamFromEventType = 'community.wider.muqam.from';
+
+/// On a MUQAM, keyed by a group's room id: the hats (by id) that open that
+/// group. A group with hats is invite only; owners' apps invite whoever
+/// wears one of its hats, and the wearer's app goes in.
+const muqamHatGroupEventType = 'community.wider.muqam.hat_group';
 const _muqamInfoEventType = 'community.wider.muqam.info';
 
 /// Messages say which hat they were sent as, under this key.
@@ -337,6 +342,92 @@ extension MuqamHatsRoom on Room {
   /// Hats named here that the MUQAM does not have yet are added to it. Each
   /// hat's own MUQAM is made if it does not exist; the person's app takes
   /// them into it.
+  /// The hats (by id) that open a group in this MUQAM. Empty: the group is
+  /// for everyone in the MUQAM.
+  List<String> muqamHatsForGroup(String groupId) =>
+      (getState(muqamHatGroupEventType, groupId)?.content['hats'] as List?)
+          ?.whereType<String>()
+          .toList() ??
+      const [];
+
+  /// Groups in this MUQAM that hats open: group id → hat ids.
+  Map<String, List<String>> get muqamHatGroups => {
+    for (final groupId
+        in (states[muqamHatGroupEventType]?.keys ?? const <String>[]))
+      if (muqamHatsForGroup(groupId).isNotEmpty)
+        groupId: muqamHatsForGroup(groupId),
+  };
+
+  /// Whether one of this person's hats opens the group.
+  bool muqamHatOpensGroup(String userId, String groupId) {
+    final hats = muqamHatsForGroup(groupId);
+    return hats.isNotEmpty &&
+        muqamHatsOf(userId).any((h) => hats.contains(h.id));
+  }
+
+  /// Owners: which hats open a group. With hats, the group becomes invite
+  /// only and everyone wearing one of them is invited. With none, it is open
+  /// to everyone in the MUQAM again.
+  Future<void> setMuqamGroupHats(String groupId, List<String> hatIds) async {
+    await client.setRoomStateWithKey(id, muqamHatGroupEventType, groupId, {
+      'hats': hatIds,
+    });
+    final group = client.getRoomById(groupId);
+    if (group == null || group.membership != Membership.join) return;
+    if (hatIds.isEmpty) {
+      await client.setRoomStateWithKey(groupId, EventTypes.RoomJoinRules, '', {
+        'join_rule': 'restricted',
+        'allow': [
+          {'type': 'm.room_membership', 'room_id': id},
+        ],
+      });
+      return;
+    }
+    await client.setRoomStateWithKey(groupId, EventTypes.RoomJoinRules, '', {
+      'join_rule': 'invite',
+    });
+    final groups = {groupId: hatIds};
+    for (final key in states[muqamWornEventType]?.keys ?? const <String>[]) {
+      if (!key.startsWith('hat:')) continue;
+      final userId = key.substring(4);
+      await _openMuqamHatGroups(
+        userId,
+        muqamHatsOf(userId).map((h) => h.id).toSet(),
+        groups,
+      );
+    }
+  }
+
+  /// Owners: invites a person to the groups their hats open, and takes them
+  /// out of the ones their hats no longer open.
+  Future<void> _openMuqamHatGroups(
+    String userId,
+    Set<String> worn,
+    Map<String, List<String>> groups,
+  ) async {
+    for (final MapEntry(key: groupId, value: hats) in groups.entries) {
+      final group = client.getRoomById(groupId);
+      if (group == null || group.membership != Membership.join) continue;
+      final opens = hats.any(worn.contains);
+      final membership = group
+          .getState(EventTypes.RoomMember, userId)
+          ?.content
+          .tryGet<String>('membership');
+      final inside = membership == 'join' || membership == 'invite';
+      try {
+        if (opens && !inside) {
+          await group.invite(userId);
+        } else if (!opens &&
+            inside &&
+            group.getPowerLevelByUserId(userId).level < 50) {
+          await group.kick(userId);
+        }
+      } catch (e) {
+        Logs().w('MUQAM: could not open $groupId for $userId', e);
+      }
+    }
+  }
+
   Future<void> setMuqamHatsWorn(String userId, Iterable<String> names) async {
     await ensureMuqamHatPowers();
     final hats = [...muqamHatList];
@@ -362,6 +453,7 @@ extension MuqamHatsRoom on Room {
       'hats': ids.toList(),
       'decided_at': DateTime.now().millisecondsSinceEpoch,
     });
+    await _openMuqamHatGroups(userId, ids, muqamHatGroups);
     for (final hat in hats.where((h) => ids.contains(h.id))) {
       try {
         await client.ensureMuqamHatMuqam(hat.name, from: this);
@@ -492,6 +584,24 @@ extension MuqamHatMuqams on Client {
     final me = userID;
     final domain = _domain;
     if (me == null || domain == null) return;
+
+    // Groups your hats open: an owner invited you, so go in.
+    for (final invite in rooms.where(
+      (r) => r.membership == Membership.invite,
+    )) {
+      final opens = rooms.any(
+        (s) =>
+            s.isSpace &&
+            s.membership == Membership.join &&
+            s.muqamHatOpensGroup(me, invite.id),
+      );
+      if (!opens) continue;
+      try {
+        await invite.join();
+      } catch (e) {
+        Logs().w('MUQAM: could not go into ${invite.id}', e);
+      }
+    }
 
     // Hat name (by id) → the MUQAM you wear it in.
     final wanted = <String, ({String name, List<Map<String, String>> from})>{};

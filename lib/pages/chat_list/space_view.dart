@@ -37,6 +37,7 @@ enum SpaceChildAction {
   markAsRead,
   removeFromSpace,
   leave,
+  hats,
 }
 
 enum SpaceActions { addChild, settings, leave }
@@ -68,6 +69,74 @@ class _SpaceViewState extends State<SpaceView> {
 
   StreamSubscription? _childStateSub;
 
+  /// MUQAM: messages found in this MUQAM's groups, null when not searching.
+  List<MatrixEvent>? _messageHits;
+  bool _searchingMessages = false;
+  Timer? _messageSearchTimer;
+
+  /// The groups of this MUQAM you are in.
+  List<Room> _joinedGroups(Room space) => [
+    for (final child in space.spaceChildren)
+      if (child.roomId != null)
+        if (space.client.getRoomById(child.roomId!) case final room?
+            when room.membership == Membership.join && !room.isSpace)
+          room,
+  ];
+
+  void _onFilterChanged(String _) {
+    setState(() {});
+    _messageSearchTimer?.cancel();
+    _messageSearchTimer = Timer(
+      const Duration(milliseconds: 600),
+      _searchMessages,
+    );
+  }
+
+  /// MUQAM: searches message text in this MUQAM's groups only.
+  Future<void> _searchMessages() async {
+    final term = _filterController.text.trim();
+    final client = Matrix.of(context).client;
+    final space = client.getRoomById(widget.spaceId);
+    if (term.length < 2 || space == null) {
+      setState(() => _messageHits = null);
+      return;
+    }
+    final groups = _joinedGroups(
+      space,
+    ).where((r) => !r.encrypted).map((r) => r.id).toList();
+    if (groups.isEmpty) {
+      setState(() => _messageHits = const []);
+      return;
+    }
+    setState(() => _searchingMessages = true);
+    List<MatrixEvent> hits;
+    try {
+      final result = await client.search(
+        Categories(
+          roomEvents: RoomEventsCriteria(
+            searchTerm: term,
+            keys: [KeyKind.contentBody],
+            orderBy: SearchOrder.recent,
+            filter: SearchFilter(rooms: groups, limit: 20),
+          ),
+        ),
+      );
+      hits = [
+        for (final r in result.searchCategories.roomEvents?.results ?? [])
+          if (r.result case final event? when groups.contains(event.roomId))
+            event,
+      ];
+    } catch (e, s) {
+      Logs().w('MUQAM: could not search messages', e, s);
+      hits = const [];
+    }
+    if (!mounted || _filterController.text.trim() != term) return;
+    setState(() {
+      _messageHits = hits;
+      _searchingMessages = false;
+    });
+  }
+
   @override
   void initState() {
     _loadHierarchy();
@@ -86,6 +155,7 @@ class _SpaceViewState extends State<SpaceView> {
   @override
   void dispose() {
     _childStateSub?.cancel();
+    _messageSearchTimer?.cancel();
     _filterController.dispose();
     super.dispose();
   }
@@ -185,6 +255,32 @@ class _SpaceViewState extends State<SpaceView> {
     );
     final room = roomResult.result;
     if (room != null) widget.onChatTab(room);
+  }
+
+  /// MUQAM: owners pick the hats that open a group.
+  Future<void> _pickGroupHats(Room space, String groupId) async {
+    final l10n = L10n.of(context);
+    final hats = space.muqamHatList;
+    if (hats.isEmpty) {
+      await showOkAlertDialog(
+        context: context,
+        title: l10n.muqamHatGroupMenu,
+        message: l10n.muqamHatGroupNoHats,
+      );
+      return;
+    }
+    final picked = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => _GroupHatsDialog(
+        hats: hats,
+        initial: space.muqamHatsForGroup(groupId).toSet(),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await showFutureLoadingDialog(
+      context: context,
+      future: () => space.setMuqamGroupHats(groupId, picked),
+    );
   }
 
   Future<void> _onSpaceAction(SpaceActions action) async {
@@ -312,6 +408,23 @@ class _SpaceViewState extends State<SpaceView> {
             ),
           ),
         ],
+        // MUQAM: owners choose the hats that open a group.
+        if (room != null &&
+            room.membership == Membership.join &&
+            !room.isSpace &&
+            space.canGiveMuqamHats &&
+            space.muqamHatMuqamName == null)
+          PopupMenuItem(
+            value: SpaceChildAction.hats,
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.workspace_premium_outlined),
+                const SizedBox(width: 12),
+                Text(L10n.of(context).muqamHatGroupMenu),
+              ],
+            ),
+          ),
         if (space.canChangeStateEvent(EventTypes.SpaceChild) == true)
           PopupMenuItem(
             value: SpaceChildAction.removeFromSpace,
@@ -337,6 +450,9 @@ class _SpaceViewState extends State<SpaceView> {
     if (action == null) return;
     if (!mounted) return;
     switch (action) {
+      case SpaceChildAction.hats:
+        await _pickGroupHats(space, roomId);
+        return;
       case SpaceChildAction.removeFromSpace:
         final consent = await showOkCancelAlertDialog(
           context: context,
@@ -409,7 +525,7 @@ class _SpaceViewState extends State<SpaceView> {
                       automaticallyImplyLeading: false,
                       title: TextField(
                         controller: _filterController,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: _onFilterChanged,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           filled: true,
@@ -521,6 +637,19 @@ class _SpaceViewState extends State<SpaceView> {
                         if (joinedRoom?.membership == Membership.leave) {
                           joinedRoom = null;
                         }
+                        // MUQAM: the hats that open this group.
+                        final groupHats = room.muqamHatsForGroup(item.roomId);
+                        final groupHatNames = room.muqamHatList
+                            .where((h) => groupHats.contains(h.id))
+                            .map((h) => h.localizedName(context))
+                            .join(', ');
+                        final hatLocked =
+                            groupHats.isNotEmpty &&
+                            joinedRoom?.membership != Membership.invite &&
+                            !room.muqamHatOpensGroup(
+                              room.client.userID!,
+                              item.roomId,
+                            );
 
                         return Padding(
                           padding: const EdgeInsets.symmetric(
@@ -546,6 +675,32 @@ class _SpaceViewState extends State<SpaceView> {
                                   left: 8,
                                   right: joinedRoom == null ? 0 : 8,
                                 ),
+                                subtitle: groupHats.isEmpty
+                                    ? null
+                                    : Row(
+                                        children: [
+                                          Icon(
+                                            Icons.workspace_premium_outlined,
+                                            size: 14,
+                                            color: theme.colorScheme.primary,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              L10n.of(
+                                                context,
+                                              ).muqamHatGroupFor(groupHatNames),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color:
+                                                    theme.colorScheme.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                 onTap: joinedRoom != null
                                     ? () => widget.onChatTab(joinedRoom!)
                                     : item.roomType == 'm.space'
@@ -642,8 +797,17 @@ class _SpaceViewState extends State<SpaceView> {
                                           size: 16,
                                         ),
                                       ),
-                                    if (joinedRoom != null)
+                                    if (joinedRoom != null &&
+                                        joinedRoom.membership ==
+                                            Membership.join)
                                       UnreadBubble(room: joinedRoom)
+                                    else if (hatLocked)
+                                      TextButton(
+                                        onPressed: null,
+                                        child: Text(
+                                          L10n.of(context).muqamHatGroupOnly,
+                                        ),
+                                      )
                                     else
                                       TextButton(
                                         onPressed: () => _joinChildRoom(item),
@@ -674,6 +838,18 @@ class _SpaceViewState extends State<SpaceView> {
                         );
                       },
                     ),
+                    // MUQAM: messages found in this MUQAM's groups.
+                    if (_messageHits != null || _searchingMessages)
+                      SliverToBoxAdapter(
+                        child: _MuqamMessageHits(
+                          space: room,
+                          hits: _messageHits ?? const [],
+                          loading: _searchingMessages,
+                          someEncrypted: _joinedGroups(
+                            room,
+                          ).any((r) => r.encrypted),
+                        ),
+                      ),
                     const SliverPadding(padding: EdgeInsets.only(top: 32)),
                   ],
                 );
@@ -828,6 +1004,155 @@ class _MuqamSpaceHeader extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// MUQAM: the hats that open a group, picked by an owner.
+class _GroupHatsDialog extends StatefulWidget {
+  final List<MuqamHat> hats;
+  final Set<String> initial;
+
+  const _GroupHatsDialog({required this.hats, required this.initial});
+
+  @override
+  State<_GroupHatsDialog> createState() => _GroupHatsDialogState();
+}
+
+class _GroupHatsDialogState extends State<_GroupHatsDialog> {
+  late final Set<String> picked = {...widget.initial};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return AlertDialog(
+      title: Text(l10n.muqamHatGroupMenu),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(l10n.muqamHatGroupHelp),
+              const SizedBox(height: 8),
+              for (final hat in widget.hats)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: picked.contains(hat.id),
+                  onChanged: (v) => setState(() {
+                    if (v == true) {
+                      picked.add(hat.id);
+                    } else {
+                      picked.remove(hat.id);
+                    }
+                  }),
+                  title: Text(hat.localizedName(context)),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).pop([
+            for (final hat in widget.hats)
+              if (picked.contains(hat.id)) hat.id,
+          ]),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// MUQAM: messages found in one MUQAM's groups.
+class _MuqamMessageHits extends StatelessWidget {
+  final Room space;
+  final List<MatrixEvent> hits;
+  final bool loading;
+  final bool someEncrypted;
+
+  const _MuqamMessageHits({
+    required this.space,
+    required this.hits,
+    required this.loading,
+    required this.someEncrypted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    final client = space.client;
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(
+            l10n.muqamSearchMessages,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator.adaptive()),
+          )
+        else if (hits.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(l10n.muqamSearchNoMessages),
+          ),
+        if (!loading)
+          for (final hit in hits)
+            Builder(
+              builder: (context) {
+                final group = client.getRoomById(hit.roomId ?? '');
+                final sender = group
+                    ?.unsafeGetUserFromMemoryOrFallback(hit.senderId)
+                    .calcDisplayname();
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.chat_bubble_outline),
+                  title: Text(
+                    [
+                      group?.getLocalizedDisplayname() ?? hit.roomId ?? '',
+                      ?sender,
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    hit.content.tryGet<String>('body') ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: group == null
+                      ? null
+                      : () => context.go(
+                          '/rooms/${group.id}?event=${hit.eventId}',
+                        ),
+                );
+              },
+            ),
+        if (someEncrypted)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              l10n.muqamSearchEncrypted,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+      ],
     );
   }
 }

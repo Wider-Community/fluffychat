@@ -2938,5 +2938,13 @@
             }
         }
     },
-    "muqamHatNameTaken": "في هذا المُقام قبعة بهذا الاسم."
+    "muqamHatNameTaken": "في هذا المُقام قبعة بهذا الاسم.",
+    "muqamHatGroupMenu": "القبعات التي تفتح هذه المجموعة",
+    "muqamHatGroupHelp": "لا يدخل هذه المجموعة إلا من يلبس إحدى هذه القبعات، ويدخلها تلقائيًا. ألغِ تحديدها كلها لتفتحها لكل من في المُقام.",
+    "muqamHatGroupNoHats": "لا توجد قبعات في هذا المُقام بعد. أضف قبعة أولًا ثم اخترها هنا.",
+    "muqamHatGroupFor": "لـ {hats}",
+    "muqamHatGroupOnly": "بالقبعة",
+    "muqamSearchMessages": "الرسائل",
+    "muqamSearchNoMessages": "لا توجد رسائل",
+    "muqamSearchEncrypted": "لا يُبحث هنا في رسائل المجموعات المشفّرة."
 }

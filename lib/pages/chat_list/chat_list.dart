@@ -164,13 +164,15 @@ class ChatListController extends State<ChatList>
   /// the MUQAM. When they decline it, say so.
   Future<void> _onMuqamRequestUpdate(SyncUpdate update) async {
     final client = Matrix.of(context).client;
-    // MUQAM: follow your hats into each hat's own MUQAM.
-    if (update.rooms?.join?.values.any(
-          (r) =>
-              r.state?.isNotEmpty == true ||
-              r.timeline?.events?.any((e) => e.stateKey != null) == true,
-        ) ==
-        true) {
+    // MUQAM: follow your hats into each hat's own MUQAM, and into the
+    // groups they open.
+    if (update.rooms?.invite?.isNotEmpty == true ||
+        update.rooms?.join?.values.any(
+              (r) =>
+                  r.state?.isNotEmpty == true ||
+                  r.timeline?.events?.any((e) => e.stateKey != null) == true,
+            ) ==
+            true) {
       _syncHatMuqams(client);
     }
     final requests = {for (final r in client.muqamRequests) r.roomId: r};
