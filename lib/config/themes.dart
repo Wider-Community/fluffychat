@@ -77,6 +77,13 @@ abstract class FluffyThemes {
       fontFamily: MuqamColors.fontFamily,
       fontFamilyFallback: MuqamColors.fontFamilyFallback,
       textTheme: textTheme,
+      // MUQAM: light, rounded line icons (Material Symbols Rounded), in
+      // step with the round stroke of the MUQAM mark.
+      iconTheme: IconThemeData(
+        color: colorScheme.onSurfaceVariant,
+        weight: 300,
+        opticalSize: 24,
+      ),
       scaffoldBackgroundColor: colorScheme.surface,
       dividerColor: dividerColor,
       dividerTheme: DividerThemeData(color: dividerColor, space: 1),

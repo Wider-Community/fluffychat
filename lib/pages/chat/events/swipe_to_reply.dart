@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SwipeToReply extends StatefulWidget {
@@ -91,7 +92,7 @@ class _SwipeToReplyState extends State<SwipeToReply>
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Icon(
-                            Icons.reply_outlined,
+                            Symbols.reply_rounded,
                             color: theme.colorScheme.onPrimaryContainer,
                           ),
                         ),

@@ -8,6 +8,7 @@ import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/muqam_auth.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -164,7 +165,7 @@ class _RegisterState extends State<Register> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newUsername],
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Symbols.person_rounded),
                   hintText: l10n.muqamUsername,
                   errorText: usernameError,
                   errorMaxLines: 3,
@@ -179,7 +180,7 @@ class _RegisterState extends State<Register> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.lock_outlined),
+                  prefixIcon: const Icon(Symbols.lock_rounded),
                   hintText: l10n.password,
                   errorText: passwordError,
                   errorMaxLines: 3,
@@ -189,8 +190,8 @@ class _RegisterState extends State<Register> {
                         setState(() => showPassword = !showPassword),
                     icon: Icon(
                       showPassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? Symbols.visibility_off_rounded
+                          : Symbols.visibility_rounded,
                     ),
                   ),
                 ),
@@ -204,7 +205,7 @@ class _RegisterState extends State<Register> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.lock_reset_outlined),
+                  prefixIcon: const Icon(Symbols.lock_reset_rounded),
                   hintText: l10n.repeatPassword,
                   errorText: repeatError,
                 ),
@@ -217,7 +218,7 @@ class _RegisterState extends State<Register> {
                 textInputAction: TextInputAction.go,
                 onSubmitted: (_) => register(),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.vpn_key_outlined),
+                  prefixIcon: const Icon(Symbols.vpn_key_rounded),
                   hintText: l10n.muqamInviteCode,
                   helperText: l10n.muqamInviteCodeHelp,
                   helperMaxLines: 2,

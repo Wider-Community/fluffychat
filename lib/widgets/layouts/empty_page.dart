@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmptyPage extends StatelessWidget {
@@ -57,7 +58,7 @@ class EmptyPage extends StatelessWidget {
                         ],
                       ),
                       child: Icon(
-                        Icons.mail_outline,
+                        Symbols.mail_rounded,
                         color: theme.colorScheme.onSurface,
                       ),
                     ),

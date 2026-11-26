@@ -60,6 +60,7 @@ dependencies:
   local_auth: ^3.0.2
   lottie: ^3.8.2
   managed_configurations: ^1.2.0
+  material_symbols_icons: ^4.2960.0
   material_ui: 1.8.0
   matrix: ^16.0.4
   media_kit_libs_linux: ^1.2.1
@@ -127,6 +128,25 @@ flutter:
     - family: Cairo
       fonts:
         - asset: assets/fonts/muqam/Cairo.ttf
+    # MUQAM brand guide: the wordmark (Montserrat, Tajawal) and the promise
+    # (IBM Plex Serif, IBM Plex Sans Arabic). All SIL OFL 1.1.
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/muqam/Montserrat-Medium.ttf
+          weight: 500
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/muqam/Tajawal-Bold.ttf
+          weight: 700
+    - family: IBMPlexSerif
+      fonts:
+        - asset: assets/fonts/muqam/IBMPlexSerif-LightItalic.ttf
+          weight: 300
+          style: italic
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/muqam/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
 
 hooks:
   user_defines:

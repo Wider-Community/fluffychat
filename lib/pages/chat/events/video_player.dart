@@ -14,6 +14,7 @@ import 'package:fluffychat/utils/url_launcher.dart';
 import 'package:fluffychat/widgets/blur_hash.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -112,8 +113,8 @@ class EventVideoPlayer extends StatelessWidget {
                     Center(
                       child: CircleAvatar(
                         child: supportsVideoPlayer
-                            ? const Icon(Icons.play_arrow_outlined)
-                            : const Icon(Icons.file_download_outlined),
+                            ? const Icon(Symbols.play_arrow_rounded)
+                            : const Icon(Symbols.file_download_rounded),
                       ),
                     ),
                     if (duration != null)

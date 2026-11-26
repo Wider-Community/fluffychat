@@ -10,6 +10,7 @@ import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/pages/chat_list/client_chooser_button.dart';
 import 'package:fluffychat/utils/sync_status_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -55,10 +56,13 @@ class ChatListTitleBar extends StatelessWidget {
                 padding: EdgeInsets.zero,
               ),
               onPressed: () => context.go('/rooms/newprivatechat'),
-              icon: const Icon(Icons.add, size: 22),
+              icon: const Icon(Symbols.add_rounded, size: 22),
             ),
             const SizedBox(width: 4),
-            ClientChooserButton(controller, icon: const Icon(Icons.more_horiz)),
+            ClientChooserButton(
+              controller,
+              icon: const Icon(Symbols.more_horiz_rounded),
+            ),
           ],
         ),
       ),
@@ -121,7 +125,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                   ? controller.isSearchMode
                         ? IconButton(
                             tooltip: L10n.of(context).cancel,
-                            icon: const Icon(Icons.close_outlined),
+                            icon: const Icon(Symbols.close_rounded),
                             onPressed: controller.cancelSearch,
                             color: theme.colorScheme.onSurfaceVariant,
                           )
@@ -132,7 +136,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                             tooltip: L10n.of(context).search,
                             onPressed: controller.startSearch,
                             icon: Icon(
-                              Icons.search_outlined,
+                              Symbols.search_rounded,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           )
@@ -140,7 +144,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                             tooltip: L10n.of(context).displayNavigationRail,
                             onPressed: controller.openNavrail,
                             icon: Icon(
-                              Icons.menu,
+                              Symbols.menu_rounded,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           )
@@ -176,7 +180,7 @@ class ChatListHeader extends StatelessWidget implements PreferredSizeWidget {
                               ),
                               textStyle: const TextStyle(fontSize: 12),
                             ),
-                            icon: const Icon(Icons.edit_outlined, size: 16),
+                            icon: const Icon(Symbols.edit_rounded, size: 16),
                             label: Text(
                               controller.searchServer ??
                                   Matrix.of(context).client.homeserver!.host,

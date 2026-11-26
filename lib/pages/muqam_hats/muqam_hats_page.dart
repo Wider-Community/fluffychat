@@ -9,6 +9,7 @@ import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -82,7 +83,7 @@ class MuqamHatsPage extends StatelessWidget {
             onPressed: canEdit
                 ? () => _edit(context, room, hats, null)
                 : () => askForMuqamHat(context, room),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Symbols.add_rounded),
             label: Text(canEdit ? l10n.muqamAddHat : l10n.muqamAskForHat),
           ),
           body: ListView(
@@ -97,7 +98,7 @@ class MuqamHatsPage extends StatelessWidget {
               ),
               if (myAsk != null)
                 ListTile(
-                  leading: const Icon(Icons.hourglass_top_outlined),
+                  leading: const Icon(Symbols.hourglass_top_rounded),
                   title: Text(l10n.muqamHatAskWaiting(myAsk.hats.join(', '))),
                   trailing: TextButton(
                     onPressed: () => showFutureLoadingDialog(
@@ -122,7 +123,7 @@ class MuqamHatsPage extends StatelessWidget {
                       leading: CircleAvatar(
                         backgroundColor: theme.colorScheme.primaryContainer,
                         foregroundColor: theme.colorScheme.onPrimaryContainer,
-                        child: const Icon(Icons.workspace_premium_outlined),
+                        child: const Icon(Symbols.workspace_premium_rounded),
                       ),
                       title: Text(
                         hat.localizedName(context),
@@ -138,7 +139,7 @@ class MuqamHatsPage extends StatelessWidget {
                       ),
                       isThreeLine: about != null,
                       trailing: canEdit
-                          ? const Icon(Icons.edit_outlined)
+                          ? const Icon(Symbols.edit_rounded)
                           : null,
                       onTap: canEdit
                           ? () => _edit(context, room, hats, hat)

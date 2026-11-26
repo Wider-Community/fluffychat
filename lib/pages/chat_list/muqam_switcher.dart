@@ -10,6 +10,7 @@ import 'package:fluffychat/utils/muqam_hats.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -104,7 +105,7 @@ class _MuqamSwitcherState extends State<_MuqamSwitcher> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: l10n.muqamSwitch,
-                        prefixIcon: const Icon(Icons.search_outlined),
+                        prefixIcon: const Icon(Symbols.search_rounded),
                       ),
                     ),
                   ),
@@ -148,7 +149,7 @@ class _MuqamSwitcherState extends State<_MuqamSwitcher> {
                                       ),
                                 trailing: room.id == widget.activeSpaceId
                                     ? Icon(
-                                        Icons.check,
+                                        Symbols.check_rounded,
                                         color: theme.colorScheme.primary,
                                       )
                                     : null,
@@ -172,7 +173,7 @@ class _MuqamSwitcherState extends State<_MuqamSwitcher> {
                               ))
                                 ListTile(
                                   leading: const CircleAvatar(
-                                    child: Icon(Icons.hourglass_top_outlined),
+                                    child: Icon(Symbols.hourglass_top_rounded),
                                   ),
                                   title: Text(r.name),
                                   subtitle: Text(l10n.muqamDoorPending),
@@ -220,7 +221,7 @@ class _MuqamSwitcherState extends State<_MuqamSwitcher> {
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                     ),
-                    icon: const Icon(Icons.travel_explore_outlined),
+                    icon: const Icon(Symbols.travel_explore_rounded),
                     label: Text(l10n.muqamFindMore),
                     onPressed: () {
                       Navigator.of(context).pop();

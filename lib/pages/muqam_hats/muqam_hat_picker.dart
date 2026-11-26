@@ -4,6 +4,7 @@
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/muqam_hats.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -128,7 +129,7 @@ class _MuqamHatPickerState extends State<_MuqamHatPicker> {
                 decoration: InputDecoration(
                   labelText: l10n.muqamNewHat,
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Symbols.add_rounded),
                     tooltip: l10n.muqamAddHat,
                     onPressed: _addNew,
                   ),

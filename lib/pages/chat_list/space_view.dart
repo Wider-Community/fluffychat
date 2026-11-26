@@ -26,6 +26,7 @@ import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/hover_builder.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' as sdk;
 import 'package:matrix/matrix.dart';
@@ -355,8 +356,8 @@ class _SpaceViewState extends State<SpaceView> {
               children: [
                 Icon(
                   room.pushRuleState == PushRuleState.notify
-                      ? Icons.notifications_off_outlined
-                      : Icons.notifications_on_outlined,
+                      ? Symbols.notifications_off_rounded
+                      : Symbols.notifications_active_rounded,
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -376,8 +377,8 @@ class _SpaceViewState extends State<SpaceView> {
               children: [
                 Icon(
                   room.markedUnread
-                      ? Icons.mark_as_unread
-                      : Icons.mark_as_unread_outlined,
+                      ? Symbols.mark_as_unread_rounded
+                      : Symbols.mark_as_unread_rounded,
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -394,7 +395,7 @@ class _SpaceViewState extends State<SpaceView> {
               mainAxisSize: .min,
               children: [
                 Icon(
-                  Icons.delete_outlined,
+                  Symbols.delete_rounded,
                   color: Theme.of(context).colorScheme.onErrorContainer,
                 ),
                 const SizedBox(width: 12),
@@ -419,7 +420,7 @@ class _SpaceViewState extends State<SpaceView> {
             child: Row(
               mainAxisSize: .min,
               children: [
-                const Icon(Icons.workspace_premium_outlined),
+                const Icon(Symbols.workspace_premium_rounded),
                 const SizedBox(width: 12),
                 Text(L10n.of(context).muqamHatGroupMenu),
               ],
@@ -432,7 +433,7 @@ class _SpaceViewState extends State<SpaceView> {
               mainAxisSize: .min,
               children: [
                 Icon(
-                  Icons.remove,
+                  Symbols.remove_rounded,
                   color: Theme.of(context).colorScheme.onErrorContainer,
                 ),
                 const SizedBox(width: 12),
@@ -508,7 +509,7 @@ class _SpaceViewState extends State<SpaceView> {
     final isAdmin = room?.canChangeStateEvent(EventTypes.SpaceChild) == true;
     return Scaffold(
       body: room == null
-          ? const Center(child: Icon(Icons.search_outlined, size: 80))
+          ? const Center(child: Icon(Symbols.search_rounded, size: 80))
           : StreamBuilder(
               stream: room.client.onSync.stream
                   .where((s) => s.hasRoomUpdate)
@@ -545,7 +546,7 @@ class _SpaceViewState extends State<SpaceView> {
                           prefixIcon: IconButton(
                             onPressed: () {},
                             icon: Icon(
-                              Icons.search_outlined,
+                              Symbols.search_rounded,
                               color: theme.colorScheme.onPrimaryContainer,
                             ),
                           ),
@@ -574,7 +575,7 @@ class _SpaceViewState extends State<SpaceView> {
                                 PopupMenuItem(
                                   value: SpaceActions.addChild,
                                   child: ListTile(
-                                    leading: Icon(Icons.edit_square),
+                                    leading: Icon(Symbols.edit_square_rounded),
                                     title: Text(
                                       L10n.of(context).addChatOrSubSpace,
                                     ),
@@ -583,14 +584,14 @@ class _SpaceViewState extends State<SpaceView> {
                               PopupMenuItem(
                                 value: SpaceActions.settings,
                                 child: ListTile(
-                                  leading: Icon(Icons.settings_outlined),
+                                  leading: Icon(Symbols.settings_rounded),
                                   title: Text(L10n.of(context).settings),
                                 ),
                               ),
                               PopupMenuItem(
                                 value: SpaceActions.leave,
                                 child: ListTile(
-                                  leading: Icon(Icons.delete_outlined),
+                                  leading: Icon(Symbols.delete_rounded),
                                   title: Text(L10n.of(context).leave),
                                 ),
                               ),
@@ -680,7 +681,7 @@ class _SpaceViewState extends State<SpaceView> {
                                     : Row(
                                         children: [
                                           Icon(
-                                            Icons.workspace_premium_outlined,
+                                            Symbols.workspace_premium_rounded,
                                             size: 14,
                                             color: theme.colorScheme.primary,
                                           ),
@@ -732,7 +733,9 @@ class _SpaceViewState extends State<SpaceView> {
                                                 context,
                                                 item.roomId,
                                               ),
-                                          icon: const Icon(Icons.edit_outlined),
+                                          icon: const Icon(
+                                            Symbols.edit_rounded,
+                                          ),
                                         ),
                                       )
                                     : Avatar(
@@ -793,7 +796,7 @@ class _SpaceViewState extends State<SpaceView> {
                                       const Padding(
                                         padding: EdgeInsets.only(left: 4.0),
                                         child: Icon(
-                                          Icons.notifications_off_outlined,
+                                          Symbols.notifications_off_rounded,
                                           size: 16,
                                         ),
                                       ),
@@ -891,7 +894,7 @@ class _MuqamSpaceHeader extends StatelessWidget {
           spacing: 6,
           children: [
             Icon(
-              icon ?? Icons.workspace_premium_outlined,
+              icon ?? Symbols.workspace_premium_rounded,
               size: 16,
               color: theme.colorScheme.onPrimaryContainer,
             ),
@@ -939,7 +942,7 @@ class _MuqamSpaceHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down),
+                const Icon(Symbols.arrow_drop_down_rounded),
               ],
             ),
           ),
@@ -962,7 +965,7 @@ class _MuqamSpaceHeader extends StatelessWidget {
                 )
               else if (hatMuqam == null && myAsk == null)
                 ActionChip(
-                  avatar: const Icon(Icons.add, size: 18),
+                  avatar: const Icon(Symbols.add_rounded, size: 18),
                   label: Text(
                     room.canGiveMuqamHats
                         ? l10n.muqamWearHat
@@ -973,7 +976,7 @@ class _MuqamSpaceHeader extends StatelessWidget {
               if (myAsk != null)
                 chip(
                   l10n.muqamHatAskWaiting(myAsk.hats.join(', ')),
-                  icon: Icons.hourglass_top_outlined,
+                  icon: Symbols.hourglass_top_rounded,
                   onTap: () => context.push('/rooms/${room.id}/details/hats'),
                 ),
               if (hats.isNotEmpty && hatMuqam == null && myAsk == null)
@@ -983,21 +986,21 @@ class _MuqamSpaceHeader extends StatelessWidget {
                   tooltip: room.canGiveMuqamHats
                       ? l10n.muqamWearHat
                       : l10n.muqamAskForHat,
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Symbols.add_rounded),
                   onPressed: () => askForMuqamHat(context, room),
                 ),
             ],
           ),
           if (requests > 0)
             ActionChip(
-              avatar: const Icon(Icons.how_to_reg_outlined, size: 18),
+              avatar: const Icon(Symbols.how_to_reg_rounded, size: 18),
               label: Text(l10n.muqamRequestsToJoin(requests)),
               onPressed: () =>
                   context.push('/rooms/${room.id}/details/requests'),
             ),
           if (asks > 0)
             ActionChip(
-              avatar: const Icon(Icons.workspace_premium_outlined, size: 18),
+              avatar: const Icon(Symbols.workspace_premium_rounded, size: 18),
               label: Text(l10n.muqamHatsToApprove(asks)),
               onPressed: () =>
                   context.push('/rooms/${room.id}/details/requests'),
@@ -1122,7 +1125,7 @@ class _MuqamMessageHits extends StatelessWidget {
                     .calcDisplayname();
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.chat_bubble_outline),
+                  leading: const Icon(Symbols.chat_bubble_rounded),
                   title: Text(
                     [
                       group?.getLocalizedDisplayname() ?? hit.roomId ?? '',

@@ -10,6 +10,7 @@ import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -128,7 +129,9 @@ class _RequestCard extends StatelessWidget {
               spacing: 6,
               children: [
                 Icon(
-                  charter ? Icons.check_circle : Icons.error_outline,
+                  charter
+                      ? Symbols.check_circle_rounded
+                      : Symbols.error_rounded,
                   size: 18,
                   color: charter
                       ? theme.colorScheme.primary
@@ -212,7 +215,7 @@ class _HatAskCard extends StatelessWidget {
               children: [
                 for (final hat in ask.hats)
                   Chip(
-                    avatar: const Icon(Icons.workspace_premium_outlined),
+                    avatar: const Icon(Symbols.workspace_premium_rounded),
                     label: Text(
                       room.muqamHatNamed(hat) == null
                           ? '$hat · ${l10n.muqamNewHatMark}'

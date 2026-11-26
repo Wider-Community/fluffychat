@@ -15,6 +15,7 @@ import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -96,7 +97,7 @@ class _MuqamPageState extends State<MuqamPage> {
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             hintText: l10n.muqamSearchMuqam,
-                            prefixIcon: const Icon(Icons.search_outlined),
+                            prefixIcon: const Icon(Symbols.search_rounded),
                           ),
                         ),
                       ),
@@ -300,7 +301,7 @@ class _ListingCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_outlined),
+          const Icon(Symbols.chevron_right_rounded),
         ],
       ),
     );

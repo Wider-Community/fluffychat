@@ -11,6 +11,7 @@ import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
 import 'package:url_launcher/url_launcher.dart';
@@ -92,13 +93,17 @@ class SettingsView extends StatelessWidget {
                                     onPressed: () => controller.setAvatarAction(
                                       avatarActions.single,
                                     ),
-                                    icon: const Icon(Icons.camera_alt_outlined),
+                                    icon: const Icon(
+                                      Symbols.camera_alt_rounded,
+                                    ),
                                   )
                                 : PopupMenuButton<AvatarAction>(
                                     style: avatarButtonStyle,
                                     tooltip: L10n.of(context).changeYourAvatar,
                                     onSelected: controller.setAvatarAction,
-                                    icon: const Icon(Icons.camera_alt_outlined),
+                                    icon: const Icon(
+                                      Symbols.camera_alt_rounded,
+                                    ),
                                     itemBuilder: (context) => [
                                       for (final action in avatarActions)
                                         PopupMenuItem(
@@ -109,11 +114,11 @@ class SettingsView extends StatelessWidget {
                                             children: [
                                               Icon(switch (action) {
                                                 AvatarAction.camera =>
-                                                  Icons.camera_alt_outlined,
+                                                  Symbols.camera_alt_rounded,
                                                 AvatarAction.file =>
-                                                  Icons.photo_outlined,
+                                                  Symbols.photo_rounded,
                                                 AvatarAction.remove =>
-                                                  Icons.delete_outlined,
+                                                  Symbols.delete_rounded,
                                               }),
                                               Text(switch (action) {
                                                 AvatarAction.camera => L10n.of(
@@ -137,7 +142,7 @@ class SettingsView extends StatelessWidget {
                     const SizedBox(height: 8),
                     TextButton.icon(
                       onPressed: controller.setDisplaynameAction,
-                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      icon: const Icon(Symbols.edit_rounded, size: 16),
                       style: TextButton.styleFrom(
                         foregroundColor: theme.colorScheme.onSurface,
                         iconColor: theme.colorScheme.onSurface,
@@ -169,7 +174,7 @@ class SettingsView extends StatelessWidget {
             SwitchListTile.adaptive(
               controlAffinity: ListTileControlAffinity.trailing,
               value: controller.cryptoIdentityConnected == true,
-              secondary: const Icon(Icons.backup_outlined),
+              secondary: const Icon(Symbols.backup_rounded),
               title: Text(L10n.of(context).chatBackup),
               onChanged: controller.firstRunBootstrapAction,
               contentPadding: EdgeInsets.only(left: 16, right: 8),
@@ -184,9 +189,9 @@ class SettingsView extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
                 return ListTile(
-                  leading: const Icon(Icons.account_circle_outlined),
+                  leading: const Icon(Symbols.account_circle_rounded),
                   title: Text(L10n.of(context).manageAccount),
-                  trailing: const Icon(Icons.open_in_new_outlined),
+                  trailing: const Icon(Symbols.open_in_new_rounded),
                   onTap: () => launchUrl(
                     accountManageUrl,
                     mode: LaunchMode.inAppBrowserView,
@@ -195,7 +200,7 @@ class SettingsView extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.format_paint_outlined),
+              leading: const Icon(Symbols.format_paint_rounded),
               title: Text(L10n.of(context).changeTheme),
               tileColor: activeRoute.startsWith('/rooms/settings/style')
                   ? theme.colorScheme.surfaceContainerHigh
@@ -203,7 +208,7 @@ class SettingsView extends StatelessWidget {
               onTap: () => context.go('/rooms/settings/style'),
             ),
             ListTile(
-              leading: const Icon(Icons.notifications_outlined),
+              leading: const Icon(Symbols.notifications_rounded),
               title: Text(L10n.of(context).notifications),
               tileColor: activeRoute.startsWith('/rooms/settings/notifications')
                   ? theme.colorScheme.surfaceContainerHigh
@@ -211,7 +216,7 @@ class SettingsView extends StatelessWidget {
               onTap: () => context.go('/rooms/settings/notifications'),
             ),
             ListTile(
-              leading: const Icon(Icons.devices_outlined),
+              leading: const Icon(Symbols.devices_rounded),
               title: Text(L10n.of(context).devices),
               onTap: () => context.go('/rooms/settings/devices'),
               tileColor: activeRoute.startsWith('/rooms/settings/devices')
@@ -219,7 +224,7 @@ class SettingsView extends StatelessWidget {
                   : null,
             ),
             ListTile(
-              leading: const Icon(Icons.forum_outlined),
+              leading: const Icon(Symbols.forum_rounded),
               title: Text(L10n.of(context).chat),
               onTap: () => context.go('/rooms/settings/chat'),
               tileColor: activeRoute.startsWith('/rooms/settings/chat')
@@ -227,7 +232,7 @@ class SettingsView extends StatelessWidget {
                   : null,
             ),
             ListTile(
-              leading: const Icon(Icons.shield_outlined),
+              leading: const Icon(Symbols.shield_rounded),
               title: Text(L10n.of(context).security),
               onTap: () => context.go('/rooms/settings/security'),
               tileColor: activeRoute.startsWith('/rooms/settings/security')
@@ -236,7 +241,7 @@ class SettingsView extends StatelessWidget {
             ),
             Divider(color: theme.dividerColor),
             ListTile(
-              leading: const Icon(Icons.dns_outlined),
+              leading: const Icon(Symbols.dns_rounded),
               title: Text(
                 L10n.of(context).aboutHomeserver(
                   Matrix.of(context).client.userID?.domain ?? 'homeserver',
@@ -248,18 +253,18 @@ class SettingsView extends StatelessWidget {
                   : null,
             ),
             ListTile(
-              leading: const Icon(Icons.privacy_tip_outlined),
+              leading: const Icon(Symbols.privacy_tip_rounded),
               title: Text(L10n.of(context).privacy),
               onTap: () => launchUrlString(AppSettings.privacyPolicy.value),
             ),
             ListTile(
-              leading: const Icon(Icons.info_outline_rounded),
+              leading: const Icon(Symbols.info_rounded),
               title: Text(L10n.of(context).about),
               onTap: () => PlatformInfos.showDialog(context),
             ),
             Divider(color: theme.dividerColor),
             ListTile(
-              leading: const Icon(Icons.logout_outlined),
+              leading: const Icon(Symbols.logout_rounded),
               title: Text(L10n.of(context).logout),
               onTap: controller.logoutAction,
             ),

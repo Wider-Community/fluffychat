@@ -6,6 +6,7 @@
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/muqam_auth.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'login.dart';
@@ -55,7 +56,7 @@ class LoginView extends StatelessWidget {
                     ? null
                     : [AutofillHints.username],
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Symbols.person_rounded),
                   errorText: controller.usernameError,
                   hintText: l10n.muqamUsername,
                 ),
@@ -72,7 +73,7 @@ class LoginView extends StatelessWidget {
                 obscureText: !controller.showPassword,
                 onSubmitted: (_) => controller.login(),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.lock_outlined),
+                  prefixIcon: const Icon(Symbols.lock_rounded),
                   errorText: controller.passwordError,
                   errorMaxLines: 3,
                   suffixIcon: IconButton(
@@ -80,8 +81,8 @@ class LoginView extends StatelessWidget {
                     onPressed: controller.toggleShowPassword,
                     icon: Icon(
                       controller.showPassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? Symbols.visibility_off_rounded
+                          : Symbols.visibility_rounded,
                     ),
                   ),
                   hintText: l10n.password,

@@ -10,6 +10,7 @@ import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -324,11 +325,11 @@ class MuqamCardFacts extends StatelessWidget {
         _Chip(
           text: door,
           icon: pending && !inside
-              ? Icons.hourglass_top_outlined
+              ? Symbols.hourglass_top_rounded
               : switch (muqam.door) {
-                  MuqamDoor.open => Icons.lock_open_outlined,
-                  MuqamDoor.byRequest => Icons.how_to_reg_outlined,
-                  MuqamDoor.byInvitation => Icons.lock_outlined,
+                  MuqamDoor.open => Symbols.lock_open_rounded,
+                  MuqamDoor.byRequest => Symbols.how_to_reg_rounded,
+                  MuqamDoor.byInvitation => Symbols.lock_rounded,
                 },
           strong: pending && !inside,
         ),
@@ -398,7 +399,7 @@ class _HatPanel extends StatelessWidget {
         crossAxisAlignment: .start,
         spacing: 12,
         children: [
-          Icon(Icons.workspace_premium_outlined, color: fg),
+          Icon(Symbols.workspace_premium_rounded, color: fg),
           Expanded(
             child: Column(
               crossAxisAlignment: .start,
@@ -450,7 +451,7 @@ class _RoomsPanel extends StatelessWidget {
             children: [
               for (final room in rooms)
                 Chip(
-                  avatar: const Icon(Icons.tag, size: 16),
+                  avatar: const Icon(Symbols.tag_rounded, size: 16),
                   label: Text(room),
                   visualDensity: VisualDensity.compact,
                 ),
@@ -519,8 +520,8 @@ class _RequestProgress extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: Icon(
             done
-                ? (bad ? Icons.cancel : Icons.check_circle)
-                : Icons.radio_button_unchecked,
+                ? (bad ? Symbols.cancel_rounded : Symbols.check_circle_rounded)
+                : Symbols.radio_button_unchecked_rounded,
             color: done
                 ? (bad ? theme.colorScheme.error : theme.colorScheme.primary)
                 : theme.colorScheme.outline,
