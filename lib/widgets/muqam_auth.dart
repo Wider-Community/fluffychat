@@ -34,9 +34,10 @@ class MuqamLockup extends StatelessWidget {
         Text(
           'MUQAM',
           style: TextStyle(
+            fontFamily: 'Montserrat',
             fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-            letterSpacing: fontSize * 0.18,
+            fontWeight: FontWeight.w500,
+            letterSpacing: fontSize * 0.14,
             color: theme.colorScheme.onSurface,
           ),
         ),
@@ -111,7 +112,7 @@ class MuqamAuthCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        // A whisper of violet on white, with a soft lavender edge and shadow.
+        // A whisper of Lapis on the card, with a soft Lapis edge and shadow.
         color: Color.alphaBlend(scheme.primary.withAlpha(8), scheme.surface),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: scheme.primary.withAlpha(28)),

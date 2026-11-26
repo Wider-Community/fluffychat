@@ -8,8 +8,9 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/widgets/muqam_mark.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:particles_network/particles_network.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class LoginScaffold extends StatelessWidget {
@@ -26,81 +27,52 @@ class LoginScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isMobileMode = !FluffyThemes.isColumnModeByWidth(
-          constraints.maxWidth,
-        );
-        if (isMobileMode) {
-          return Scaffold(
-            key: const Key('LoginScaffold'),
-            appBar: appBar,
-            body: SafeArea(child: body),
-            bottomNavigationBar: bottomNavigationBar,
-          );
-        }
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                theme.colorScheme.surfaceContainerLow,
-                theme.colorScheme.surfaceContainer,
-                theme.colorScheme.surfaceContainerHighest,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              if (!MediaQuery.disableAnimationsOf(context))
-                ParticleNetwork(
-                  maxSpeed: 0.25,
-                  particleColor: theme.colorScheme.primary,
-                  lineColor: theme.colorScheme.secondary,
-                ),
-              Column(
-                children: [
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Material(
-                          borderRadius: BorderRadius.circular(
-                            AppConfig.borderRadius,
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          elevation:
-                              theme.appBarTheme.scrolledUnderElevation ?? 4,
-                          shadowColor: theme.appBarTheme.shadowColor,
-                          child: ConstrainedBox(
-                            constraints: isMobileMode
-                                ? const BoxConstraints()
-                                : const BoxConstraints(
-                                    maxWidth: 480,
-                                    maxHeight: 720,
-                                  ),
-                            child: Scaffold(
-                              key: const Key('LoginScaffold'),
-                              appBar: appBar,
-                              body: SafeArea(child: body),
-                              bottomNavigationBar: bottomNavigationBar,
+    // MUQAM: every page before you are in (start, sign in, sign up) sits on
+    // Void with the Lapis glow, as in the brand guide, in every theme.
+    final dark = FluffyThemes.buildTheme(context, Brightness.dark);
+    return Theme(
+      data: dark.copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: dark.appBarTheme.copyWith(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+        ),
+      ),
+      child: MuqamVoidBackground(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isMobileMode = !FluffyThemes.isColumnModeByWidth(
+              constraints.maxWidth,
+            );
+            return Scaffold(
+              key: const Key('LoginScaffold'),
+              backgroundColor: Colors.transparent,
+              appBar: appBar,
+              body: SafeArea(
+                child: isMobileMode
+                    ? body
+                    : Column(
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 480,
+                                ),
+                                child: body,
+                              ),
                             ),
                           ),
-                        ),
+                          const _PrivacyButtons(mainAxisAlignment: .center),
+                        ],
                       ),
-                    ),
-                  ),
-                  const _PrivacyButtons(mainAxisAlignment: .center),
-                ],
               ),
-            ],
-          ),
-        );
-      },
+              bottomNavigationBar: bottomNavigationBar,
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -112,7 +84,9 @@ class _PrivacyButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final shadowTextStyle = TextStyle(color: theme.colorScheme.secondary);
+    final shadowTextStyle = TextStyle(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return SizedBox(
       height: 64,
       child: Padding(

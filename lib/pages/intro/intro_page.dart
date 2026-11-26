@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/intro/flows/restore_backup_flow.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
@@ -91,17 +92,7 @@ class _IntroPageState extends State<IntroPage>
     final wide = MediaQuery.sizeOf(context).width > 700;
 
     return Theme(
-      data: Theme.of(context).copyWith(
-        brightness: Brightness.dark,
-        colorScheme: Theme.of(context).colorScheme.copyWith(
-          brightness: Brightness.dark,
-          primary: MuqamBrand.lapis,
-          onPrimary: MuqamBrand.voidColor,
-          surface: MuqamBrand.voidColor,
-          onSurface: Colors.white,
-          onSurfaceVariant: MuqamBrand.mist,
-        ),
-      ),
+      data: FluffyThemes.buildTheme(context, Brightness.dark),
       child: MuqamVoidBackground(
         child: Scaffold(
           backgroundColor: Colors.transparent,

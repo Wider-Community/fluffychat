@@ -99,7 +99,7 @@ abstract class FluffyThemes {
         selectionColor: colorScheme.primary.withAlpha(64),
         selectionHandleColor: colorScheme.primary,
       ),
-      // Wider fields are pills with a thin outline that turns violet on focus.
+      // Fields are pills with a thin outline that turns Lapis on focus.
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(MuqamShell.pillRadius),
@@ -119,7 +119,7 @@ abstract class FluffyThemes {
           vertical: 14,
         ),
       ),
-      // Filter chips: outlined pills, solid violet when selected.
+      // Filter chips: outlined pills, solid Lapis when selected.
       chipTheme: ChipThemeData(
         showCheckmark: false,
         backgroundColor: colorScheme.surface,
@@ -266,87 +266,93 @@ abstract class FluffyThemes {
   }
 }
 
-/// MUQAM colors and type, taken from the Wider platform tokens
-/// (tokens.css of the Wider Platform design: --primary, --surface, --line...).
+/// MUQAM colors from the MUQAM brand guide: Lapis on the family grounds.
+/// Light: Deep Lapis on Paper. Dark: Lapis on Void. Violet stays Rafiq's.
 abstract class MuqamColors {
   static const String fontFamily = 'TitilliumWeb';
   static const List<String> fontFamilyFallback = ['Cairo'];
 
-  static const Color violet = Color(0xFF4F00FF);
+  static const Color lapis = Color(0xFF6AA2F2); // Lapis, on Void
+  static const Color deepLapis = Color(0xFF1E4A8E); // Deep Lapis, on Paper
+  static const Color lapisFill = Color(0xFF14366E); // Lapis Fill
+  static const Color nightLapis = Color(0xFF0D1830); // Night Lapis
+  static const Color lapisMist = Color(0xFFE4ECFB); // Lapis Mist
+  static const Color voidColor = Color(0xFF07050F); // Void
+  static const Color paper = Color(0xFFF6F5F9); // Paper
 
   static ColorScheme scheme(Brightness brightness) =>
       brightness == Brightness.dark ? _dark : _light;
 
   static const ColorScheme _light = ColorScheme(
     brightness: Brightness.light,
-    primary: violet, // --primary
+    primary: deepLapis,
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFEFE8FF), // --primary-tint
-    onPrimaryContainer: violet, // --primary-ink
-    primaryFixed: Color(0xFFEFE8FF),
-    secondary: Color(0xFF7233FF), // --primary-soft
+    primaryContainer: lapisMist,
+    onPrimaryContainer: lapisFill,
+    primaryFixed: lapisMist,
+    secondary: Color(0xFF2F63B0), // the nested-MUQAM ramp
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFEFE8FF),
-    onSecondaryContainer: Color(0xFF2E2D38),
-    tertiary: Color(0xFF1F55D6), // --info
+    secondaryContainer: lapisMist,
+    onSecondaryContainer: Color(0xFF17141F),
+    tertiary: lapisFill,
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFE6EEFF),
-    onTertiaryContainer: Color(0xFF1F55D6),
-    error: Color(0xFFC8282B), // --danger
+    tertiaryContainer: Color(0xFFDCE8FA),
+    onTertiaryContainer: lapisFill,
+    error: Color(0xFFC8282B),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFDECEC),
     onErrorContainer: Color(0xFFC8282B),
-    surface: Color(0xFFFFFFFF), // --bg / --card
-    onSurface: Color(0xFF0E0D14), // --ink
-    onSurfaceVariant: Color(0xFF6B6978), // --muted
+    surface: Color(0xFFFFFFFF), // cards
+    onSurface: Color(0xFF17141F),
+    onSurfaceVariant: Color(0xFF5B6270),
     surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFF9F9FF), // --surface (page wash)
-    surfaceContainer: Color(0xFFF2F1FA), // --surface-2 (bubbles, chips)
-    surfaceContainerHigh: Color(0xFFECEBF5),
-    surfaceContainerHighest: Color(0xFFE4E3EC),
-    outline: Color(0xFFC9C8D3), // --line-strong
-    outlineVariant: Color(0xFFE4E3EC), // --line
-    inverseSurface: Color(0xFF0E0D14),
-    onInverseSurface: Color(0xFFF4F2FB),
-    inversePrimary: Color(0xFFA88BFF),
-    surfaceTint: violet,
-    shadow: Color(0xFF140A3C),
-    scrim: Color(0xC706040E),
+    surfaceContainerLow: paper, // the page
+    surfaceContainer: Color(0xFFEFEEF4),
+    surfaceContainerHigh: Color(0xFFE8E7EE),
+    surfaceContainerHighest: Color(0xFFDAD8E2),
+    outline: Color(0xFFC9C7D3),
+    outlineVariant: Color(0xFFDAD8E2),
+    inverseSurface: Color(0xFF17141F),
+    onInverseSurface: Color(0xFFECEAF2),
+    inversePrimary: lapis,
+    surfaceTint: deepLapis,
+    shadow: Color(0xFF0D1830),
+    scrim: Color(0xC707050F),
   );
 
   static const ColorScheme _dark = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFF6A2BFF),
-    onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFF241A44),
-    onPrimaryContainer: Color(0xFFA88BFF),
-    primaryFixed: Color(0xFFEFE8FF),
-    secondary: Color(0xFF7E4BFF),
-    onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFF241A44),
-    onSecondaryContainer: Color(0xFFD3D0E2),
-    tertiary: Color(0xFF7AA2FF),
-    onTertiary: Color(0xFF0D0B14),
-    tertiaryContainer: Color(0xFF15203D),
-    onTertiaryContainer: Color(0xFF7AA2FF),
+    primary: lapis,
+    onPrimary: voidColor,
+    primaryContainer: nightLapis,
+    onPrimaryContainer: Color(0xFFA9C8F7),
+    primaryFixed: lapisMist,
+    secondary: Color(0xFFA9C8F7),
+    onSecondary: voidColor,
+    secondaryContainer: nightLapis,
+    onSecondaryContainer: Color(0xFFD5DEEE),
+    tertiary: Color(0xFFA9C8F7),
+    onTertiary: voidColor,
+    tertiaryContainer: Color(0xFF14243F),
+    onTertiaryContainer: Color(0xFFA9C8F7),
     error: Color(0xFFFF6B6E),
-    onError: Color(0xFF0D0B14),
+    onError: voidColor,
     errorContainer: Color(0xFF3A1517),
     onErrorContainer: Color(0xFFFF6B6E),
-    surface: Color(0xFF17141F),
-    onSurface: Color(0xFFF4F2FB),
-    onSurfaceVariant: Color(0xFF9692AB),
-    surfaceContainerLowest: Color(0xFF0D0B14),
-    surfaceContainerLow: Color(0xFF0D0B14),
-    surfaceContainer: Color(0xFF1D1930),
-    surfaceContainerHigh: Color(0xFF241F38),
-    surfaceContainerHighest: Color(0xFF2A2639),
-    outline: Color(0xFF3C3752),
-    outlineVariant: Color(0xFF2A2639),
-    inverseSurface: Color(0xFFF4F2FB),
-    onInverseSurface: Color(0xFF0E0D14),
-    inversePrimary: violet,
-    surfaceTint: Color(0xFF6A2BFF),
+    surface: Color(0xFF13111C), // cards
+    onSurface: Color(0xFFECEAF2),
+    onSurfaceVariant: Color(0xFF9AA1AE),
+    surfaceContainerLowest: voidColor,
+    surfaceContainerLow: Color(0xFF0B0913), // the page
+    surfaceContainer: Color(0xFF1A1826),
+    surfaceContainerHigh: Color(0xFF211E2E),
+    surfaceContainerHighest: Color(0xFF262335),
+    outline: Color(0xFF363247),
+    outlineVariant: Color(0xFF262335),
+    inverseSurface: Color(0xFFECEAF2),
+    onInverseSurface: Color(0xFF17141F),
+    inversePrimary: deepLapis,
+    surfaceTint: lapis,
     shadow: Color(0xFF000000),
     scrim: Color(0xCC000000),
   );
@@ -382,8 +388,7 @@ extension on Brightness {
       this == Brightness.dark ? Brightness.light : Brightness.dark;
 }
 
-// MUQAM: own messages are solid violet with white text in both themes, as
-// in the Wider chat. No gradient, so both bubble colors are the same.
+// MUQAM: own messages are solid Lapis (Deep Lapis on Paper, Lapis on Void). No gradient, so both bubble colors are the same.
 extension BubbleColorTheme on ThemeData {
   Color get bubbleColor => colorScheme.primary;
 

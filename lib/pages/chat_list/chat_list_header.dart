@@ -16,7 +16,7 @@ import 'package:matrix/matrix.dart';
 
 import '../../widgets/matrix.dart';
 
-/// MUQAM: the "Chat" title row of the Wider chat. A bold title, a violet
+/// MUQAM: the "Chat" title row of the Wider chat. A bold title, a Lapis
 /// round button that starts a new chat, and a menu for groups and settings.
 class ChatListTitleBar extends StatelessWidget {
   final ChatListController controller;

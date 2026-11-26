@@ -51,7 +51,7 @@ class ChatListItem extends StatelessWidget {
     final directChatMatrixId = room.directChatMatrixID;
     final isDirectChat = directChatMatrixId != null;
     final hasNotifications = room.notificationCount > 0;
-    // MUQAM: the open chat is highlighted with the soft violet tint.
+    // MUQAM: the open chat is highlighted with the soft Lapis tint.
     final backgroundColor = activeChat
         ? theme.colorScheme.primaryContainer
         : null;

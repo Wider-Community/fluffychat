@@ -272,7 +272,7 @@ class ChatListViewBody extends StatelessWidget {
   }
 }
 
-/// MUQAM: selected filter is white bold text on violet, others are muted.
+/// MUQAM: selected filter is bold text on Lapis, others are muted.
 TextStyle _chipLabelStyle(ThemeData theme, bool selected) => TextStyle(
   color: selected
       ? theme.colorScheme.onPrimary

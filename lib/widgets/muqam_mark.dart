@@ -19,10 +19,15 @@ abstract class MuqamBrand {
 /// straight lines meeting at one point, no middle line), with an opening
 /// animation:
 ///
-/// 1. the two bars slide in from the sides,
-/// 2. the point appears at the centre,
-/// 3. the four lines grow from the point out to the bars, the right pair
-///    first.
+/// "MUQAM brings four lines in from Wider's two bars and lets them meet at
+/// one point: many people, from many places, arriving at one place they
+/// share."
+///
+/// 1. Wider's two bars slide in from the sides.
+/// 2. Four lines set out from the bars, each at its own moment (many
+///    people, from many places), and travel in towards the centre.
+/// 3. They all arrive together, and the point appears where they meet,
+///    with one soft ring as they arrive. Then the mark rests.
 ///
 /// [progress] runs from 0 to 1; at 1 the mark is the still logo.
 class MuqamAnimatedMark extends StatelessWidget {
@@ -62,10 +67,16 @@ class _MarkPainter extends CustomPainter {
   static const centre = Offset(210, 77.5);
 
   // Where each part of the opening plays, as a share of the whole.
-  static const _bars = Interval(0, 0.32, curve: Curves.easeOutCubic);
-  static const _point = Interval(0.26, 0.44, curve: Curves.easeOutBack);
-  static const _rightLines = Interval(0.42, 0.78, curve: Curves.easeInOutCubic);
-  static const _leftLines = Interval(0.5, 0.86, curve: Curves.easeInOutCubic);
+  static const _bars = Interval(0, 0.3, curve: Curves.easeOutCubic);
+  // Each line leaves its bar at its own moment; all arrive at 0.78.
+  static const _lines = [
+    (Offset(376, 37.5), Interval(0.26, 0.78, curve: Curves.easeInOutCubic)),
+    (Offset(44, 117.5), Interval(0.32, 0.78, curve: Curves.easeInOutCubic)),
+    (Offset(44, 37.5), Interval(0.38, 0.78, curve: Curves.easeInOutCubic)),
+    (Offset(376, 117.5), Interval(0.44, 0.78, curve: Curves.easeInOutCubic)),
+  ];
+  static const _point = Interval(0.76, 0.9, curve: Curves.easeOutBack);
+  static const _ring = Interval(0.78, 1, curve: Curves.easeOutCubic);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -97,20 +108,26 @@ class _MarkPainter extends CustomPainter {
       );
     }
 
-    // 3. The lines grow from the point to the bars (drawn under the point).
-    void grow(Offset end, double share) {
-      if (share <= 0) return;
-      canvas.drawLine(centre, Offset.lerp(centre, end, share)!, paint);
+    // 2. The lines travel in from the bars towards the centre.
+    for (final (start, interval) in _lines) {
+      final share = interval.transform(t);
+      if (share <= 0) continue;
+      canvas.drawLine(start, Offset.lerp(start, centre, share)!, paint);
     }
 
-    final right = _rightLines.transform(t);
-    grow(const Offset(376, 37.5), right);
-    grow(const Offset(376, 117.5), right);
-    final left = _leftLines.transform(t);
-    grow(const Offset(44, 37.5), left);
-    grow(const Offset(44, 117.5), left);
-
-    // 2. The point: a circle of r 12 stroked 12 wide, so a solid r 18 dot.
+    // 3. Where they meet: one soft ring goes out once, then the point.
+    final ring = _ring.transform(t);
+    if (ring > 0 && ring < 1) {
+      canvas.drawCircle(
+        centre,
+        18 + ring * 46,
+        Paint()
+          ..color = color.withValues(alpha: color.a * 0.45 * (1 - ring))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+    }
+    // The point: a circle of r 12 stroked 12 wide, so a solid r 18 dot.
     final point = _point.transform(t);
     if (point > 0) {
       canvas.drawCircle(

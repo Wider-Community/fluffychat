@@ -55,7 +55,7 @@ enum AppSettings<T> {
   applicationName<String>('chat.fluffy.application_name', 'MUQAM'),
   defaultHomeserver<String>('chat.fluffy.default_homeserver', 'matrix.org'),
   // colorSchemeSeed stored as ARGB int
-  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF4F00FF),
+  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF1E4A8E),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
   enableSoftLogout<bool>('chat.fluffy.enable_soft_logout', true),
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),
