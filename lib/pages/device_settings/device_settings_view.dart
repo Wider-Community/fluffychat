@@ -63,9 +63,8 @@ class DevicesSettingsView extends StatelessWidget {
                               child: Icon(Symbols.info_rounded),
                             ),
                             subtitle: Text(
-                              L10n.of(
-                                context,
-                              ).noticeChatBackupDeviceVerification,
+                              L10n.of(context)
+                                  .noticeChatBackupDeviceVerification,
                             ),
                           ),
                         ),

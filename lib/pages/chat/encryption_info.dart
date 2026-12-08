@@ -75,9 +75,8 @@ class EncryptionInfo extends StatelessWidget {
                           ),
                           TextSpan(text: ' '),
                           TextSpan(
-                            text: L10n.of(
-                              context,
-                            ).countUnverifiedDevices(unverifiedDevices),
+                            text: L10n.of(context)
+                                .countUnverifiedDevices(unverifiedDevices),
                           ),
                           TextSpan(text: ' '),
                           TextSpan(

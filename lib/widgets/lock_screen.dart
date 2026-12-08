@@ -136,9 +136,9 @@ class _LockScreenState extends State<LockScreen> {
                       errorText: _errorText,
                       hintText: '✱✱✱✱',
                       hintStyle: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                       ),
                       prefix: AppLock.of(context).useBiometrics
                           ? IconButton(

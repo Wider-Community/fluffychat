@@ -146,9 +146,8 @@ class ChatDetailsView extends StatelessWidget {
                                   child: avatarActions.length == 1
                                       ? IconButton(
                                           style: avatarButtonStyle,
-                                          tooltip: L10n.of(
-                                            context,
-                                          ).editRoomAvatar,
+                                          tooltip: L10n.of(context)
+                                              .editRoomAvatar,
                                           onPressed: () =>
                                               controller.setAvatarAction(
                                                 avatarActions.single,
@@ -159,9 +158,8 @@ class ChatDetailsView extends StatelessWidget {
                                         )
                                       : PopupMenuButton<AvatarAction>(
                                           style: avatarButtonStyle,
-                                          tooltip: L10n.of(
-                                            context,
-                                          ).editRoomAvatar,
+                                          tooltip: L10n.of(context)
+                                              .editRoomAvatar,
                                           onSelected:
                                               controller.setAvatarAction,
                                           icon: const Icon(
@@ -186,13 +184,11 @@ class ChatDetailsView extends StatelessWidget {
                                                     }),
                                                     Text(switch (action) {
                                                       AvatarAction.camera =>
-                                                        L10n.of(
-                                                          context,
-                                                        ).openCamera,
+                                                        L10n.of(context)
+                                                            .openCamera,
                                                       AvatarAction.file =>
-                                                        L10n.of(
-                                                          context,
-                                                        ).openGallery,
+                                                        L10n.of(context)
+                                                            .openGallery,
                                                       AvatarAction.remove =>
                                                         L10n.of(context).delete,
                                                     }),
@@ -237,9 +233,9 @@ class ChatDetailsView extends StatelessWidget {
                                   if (room.allUsersVerified)
                                     Icon(
                                       Symbols.verified_rounded,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
                                       size: 18,
                                     ),
                                   Text(
@@ -322,9 +318,8 @@ class ChatDetailsView extends StatelessWidget {
                                 room.canChangeStateEvent(EventTypes.RoomTopic)
                                 ? IconButton(
                                     onPressed: controller.setTopicAction,
-                                    tooltip: L10n.of(
-                                      context,
-                                    ).setChatDescription,
+                                    tooltip: L10n.of(context)
+                                        .setChatDescription,
                                     icon: const Icon(Symbols.edit_rounded),
                                   )
                                 : null,
@@ -337,9 +332,8 @@ class ChatDetailsView extends StatelessWidget {
                               text: room.topic.isEmpty
                                   ? L10n.of(context).noChatDescriptionYet
                                   : room.topic,
-                              textScaleFactor: MediaQuery.textScalerOf(
-                                context,
-                              ).scale(1),
+                              textScaleFactor: MediaQuery.textScalerOf(context)
+                                  .scale(1),
                               options: const LinkifyOptions(humanize: false),
                               linkStyle: const TextStyle(
                                 color: Colors.blueAccent,
@@ -422,9 +416,8 @@ class ChatDetailsView extends StatelessWidget {
                         Divider(color: theme.dividerColor),
                         ListTile(
                           title: Text(
-                            L10n.of(
-                              context,
-                            ).countParticipants(actualMembersCount),
+                            L10n.of(context)
+                                .countParticipants(actualMembersCount),
                             style: TextStyle(
                               color: theme.colorScheme.secondary,
                               fontWeight: FontWeight.bold,

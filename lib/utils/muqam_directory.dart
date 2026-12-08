@@ -62,6 +62,25 @@ String muqamKindName(BuildContext context, String kind) {
 }
 
 extension MuqamInfoRoom on Room {
+  /// Owners: the people asking to join, asked from the server. The SDK
+  /// counts only joined and invited members, so it never loads knocks by
+  /// itself: after a reload they were missing until someone knocked again.
+  Future<List<User>> muqamKnocks() async {
+    final events =
+        await client.getMembersByRoom(id, membership: Membership.knock) ??
+        const <MatrixEvent>[];
+    final ids = <String>{};
+    for (final event in events) {
+      final userId = event.stateKey;
+      if (userId == null) continue;
+      ids.add(userId);
+      setState(Event.fromMatrixEvent(event, this));
+    }
+    return getParticipants([Membership.knock])
+        .where((u) => ids.contains(u.id))
+        .toList();
+  }
+
   MuqamInfo get muqamInfo =>
       MuqamInfo.fromJson(getState(muqamInfoEventType)?.content);
 }

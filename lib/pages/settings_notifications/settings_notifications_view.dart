@@ -60,9 +60,9 @@ class SettingsNotificationsView extends StatelessWidget {
           builder: (BuildContext context, _) {
             final theme = Theme.of(context);
             final lastReceivedPush =
-                lastReceivedPushNotification[Matrix.of(
-                  context,
-                ).client.clientName];
+                lastReceivedPushNotification[Matrix.of(context)
+                    .client
+                    .clientName];
             return SelectionArea(
               child: Column(
                 children: [
@@ -124,9 +124,9 @@ class SettingsNotificationsView extends StatelessWidget {
                             onChanged: controller.isLoading
                                 ? null
                                 : rule.ruleId != '.m.rule.master' &&
-                                      Matrix.of(
-                                        context,
-                                      ).client.allPushNotificationsMuted
+                                      Matrix.of(context)
+                                          .client
+                                          .allPushNotificationsMuted
                                 ? null
                                 : (_) => controller.togglePushRule(
                                     category.kind,
@@ -155,9 +155,8 @@ class SettingsNotificationsView extends StatelessWidget {
                               pushService?.fcmToken == null) {
                             return ListTile(
                               title: Text(
-                                L10n.of(
-                                  context,
-                                ).unableToRegisterDeviceForFirebase,
+                                L10n.of(context)
+                                    .unableToRegisterDeviceForFirebase,
                               ),
                               leading: Icon(
                                 Symbols.close_rounded,
@@ -203,9 +202,9 @@ class SettingsNotificationsView extends StatelessWidget {
                     ),
                   ),
                   FutureBuilder<List<Pusher>?>(
-                    future: controller.pusherFuture ??= Matrix.of(
-                      context,
-                    ).client.getPushers(),
+                    future: controller.pusherFuture ??= Matrix.of(context)
+                        .client
+                        .getPushers(),
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         Center(

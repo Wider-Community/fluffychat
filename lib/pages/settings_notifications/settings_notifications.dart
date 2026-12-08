@@ -49,9 +49,8 @@ class SettingsNotificationsController extends State<SettingsNotifications> {
 
     final success = await showFutureLoadingDialog(
       context: context,
-      future: () => Matrix.of(context).client.deletePusher(
-        PusherId(appId: pusher.appId, pushkey: pusher.pushkey),
-      ),
+      future: () => Matrix.of(context).client
+          .deletePusher(PusherId(appId: pusher.appId, pushkey: pusher.pushkey)),
     );
 
     if (success.error != null) return;
@@ -77,16 +76,14 @@ class SettingsNotificationsController extends State<SettingsNotifications> {
                 false,
           )
           .first;
-      await Matrix.of(
-        context,
-      ).client.setPushRuleEnabled(kind, pushRule.ruleId, !pushRule.enabled);
+      await Matrix.of(context).client
+          .setPushRuleEnabled(kind, pushRule.ruleId, !pushRule.enabled);
       await updateFromSync;
     } catch (e, s) {
       Logs().w('Unable to toggle push rule', e, s);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
     } finally {
       if (mounted) {
         setState(() {

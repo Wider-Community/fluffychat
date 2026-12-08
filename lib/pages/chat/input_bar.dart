@@ -163,9 +163,8 @@ class InputBar extends StatelessWidget {
       for (final user in room.getParticipants()) {
         if ((user.displayName != null &&
                 (user.displayName!.toLowerCase().contains(userSearch) ||
-                    slugify(
-                      user.displayName!.toLowerCase(),
-                    ).contains(userSearch))) ||
+                    slugify(user.displayName!.toLowerCase())
+                        .contains(userSearch))) ||
             user.id.localpart!.toLowerCase().contains(userSearch)) {
           ret.add({
             'type': 'user',

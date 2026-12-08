@@ -306,13 +306,17 @@ class ChatAccessSettingsController extends State<ChatAccessSettings> {
 
     await showFutureLoadingDialog(
       context: context,
-      future: () => room.client
-          .setRoomStateWithKey(room.id, EventTypes.RoomCanonicalAlias, '', {
-            'alias': canonicalAliasConsent == OkCancelResult.ok
-                ? alias
-                : room.canonicalAlias,
-            if (altAliases.isNotEmpty) 'alt_aliases': altAliases.toList(),
-          }),
+      future: () => room.client.setRoomStateWithKey(
+        room.id,
+        EventTypes.RoomCanonicalAlias,
+        '',
+        {
+          'alias': canonicalAliasConsent == OkCancelResult.ok
+              ? alias
+              : room.canonicalAlias,
+          if (altAliases.isNotEmpty) 'alt_aliases': altAliases.toList(),
+        },
+      ),
     );
   }
 

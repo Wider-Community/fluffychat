@@ -1143,9 +1143,9 @@ class ChatController extends State<ChatPageWithRoom>
     if (!mounted) return;
     final result = await showFutureLoadingDialog(
       context: context,
-      future: () => Matrix.of(
-        context,
-      ).client.reportEvent(event.roomId!, event.eventId, reason: reason),
+      future: () =>
+          Matrix.of(context).client
+              .reportEvent(event.roomId!, event.eventId, reason: reason),
     );
     if (result.error != null) return;
     if (!mounted) return;
@@ -1277,9 +1277,9 @@ class ChatController extends State<ChatPageWithRoom>
     final timeline = this.timeline;
     if (timeline == null) return;
 
-    final forwardEvents = List<Event>.from(
-      selectedEvents,
-    ).map((event) => event.getDisplayEvent(timeline)).toList();
+    final forwardEvents = List<Event>.from(selectedEvents)
+        .map((event) => event.getDisplayEvent(timeline))
+        .toList();
 
     await showScaffoldDialog(
       context: context,

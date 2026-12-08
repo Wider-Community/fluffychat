@@ -73,9 +73,8 @@ class Settings3PidView extends StatelessWidget {
                       title: Text(
                         identifier.isEmpty
                             ? L10n.of(context).noPasswordRecoveryDescription
-                            : L10n.of(
-                                context,
-                              ).withTheseAddressesRecoveryDescription,
+                            : L10n.of(context)
+                                  .withTheseAddressesRecoveryDescription,
                       ),
                     ),
                     const Divider(),

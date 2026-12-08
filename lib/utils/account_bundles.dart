@@ -54,9 +54,8 @@ extension AccountBundlesExtension on Client {
   List<AccountBundle> get accountBundles {
     List<AccountBundle>? ret;
     if (accountData.containsKey(accountBundlesType)) {
-      ret = AccountBundles.fromJson(
-        accountData[accountBundlesType]!.content,
-      ).bundles;
+      ret = AccountBundles.fromJson(accountData[accountBundlesType]!.content)
+          .bundles;
     }
     ret ??= [];
     if (ret.isEmpty) {

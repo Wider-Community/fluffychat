@@ -79,12 +79,10 @@ class ChatEventList extends StatelessWidget {
                 nameOrAlias == null
                     ? L10n.of(context).youInvitedBy(sender)
                     : room.isSpace
-                    ? L10n.of(
-                        context,
-                      ).senderHasInvitedYouToTheSpace(sender, nameOrAlias)
-                    : L10n.of(
-                        context,
-                      ).senderHasInvitedYouToTheChat(sender, nameOrAlias),
+                    ? L10n.of(context)
+                          .senderHasInvitedYouToTheSpace(sender, nameOrAlias)
+                    : L10n.of(context)
+                          .senderHasInvitedYouToTheChat(sender, nameOrAlias),
                 textAlign: .center,
               ),
             ],

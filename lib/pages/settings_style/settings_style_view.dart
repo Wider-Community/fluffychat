@@ -122,9 +122,9 @@ class SettingsStyleView extends StatelessWidget {
                                       child: Icon(
                                         Symbols.check_rounded,
                                         size: 16,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimary,
                                       ),
                                     )
                                   : null,

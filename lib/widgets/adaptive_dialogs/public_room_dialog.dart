@@ -225,9 +225,8 @@ class PublicRoomDialog extends StatelessWidget {
                         child: SingleChildScrollView(
                           child: SelectableLinkify(
                             text: topic,
-                            textScaleFactor: MediaQuery.textScalerOf(
-                              context,
-                            ).scale(1),
+                            textScaleFactor: MediaQuery.textScalerOf(context)
+                                .scale(1),
                             textAlign: .start,
                             options: const LinkifyOptions(humanize: false),
                             style: TextStyle(
@@ -292,9 +291,8 @@ class PublicRoomDialog extends StatelessWidget {
                     onTap: () => _joinRoom(context),
                     child: Text(
                       chunk?.joinRule == 'knock' &&
-                              Matrix.of(
-                                    context,
-                                  ).client.getRoomById(chunk!.roomId) ==
+                              Matrix.of(context).client
+                                      .getRoomById(chunk!.roomId) ==
                                   null
                           ? L10n.of(context).knock
                           : chunk?.roomType == 'm.space'

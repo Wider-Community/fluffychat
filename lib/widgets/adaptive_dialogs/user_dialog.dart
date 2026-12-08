@@ -179,9 +179,8 @@ class UserDialog extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: SelectableLinkify(
                         text: statusMsg,
-                        textScaleFactor: MediaQuery.textScalerOf(
-                          context,
-                        ).scale(1),
+                        textScaleFactor: MediaQuery.textScalerOf(context)
+                            .scale(1),
                         textAlign: TextAlign.start,
                         options: const LinkifyOptions(humanize: false),
                         style: TextStyle(color: theme.colorScheme.onSurface),
@@ -232,9 +231,9 @@ class UserDialog extends StatelessWidget {
                             if (!context.mounted) return;
                             await showFutureLoadingDialog(
                               context: context,
-                              future: () => Matrix.of(
-                                context,
-                              ).client.reportUser(profile.userId, reason),
+                              future: () =>
+                                  Matrix.of(context).client
+                                      .reportUser(profile.userId, reason),
                             );
                           },
                   ),

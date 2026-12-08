@@ -102,9 +102,10 @@ class _SpaceViewState extends State<SpaceView> {
       setState(() => _messageHits = null);
       return;
     }
-    final groups = _joinedGroups(
-      space,
-    ).where((r) => !r.encrypted).map((r) => r.id).toList();
+    final groups = _joinedGroups(space)
+        .where((r) => !r.encrypted)
+        .map((r) => r.id)
+        .toList();
     if (groups.isEmpty) {
       setState(() => _messageHits = const []);
       return;
@@ -219,9 +220,8 @@ class _SpaceViewState extends State<SpaceView> {
     } catch (e, s) {
       Logs().w('Unable to load hierarchy', e, s);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
       setState(() {
         _isLoading = false;
       });
@@ -817,19 +817,16 @@ class _SpaceViewState extends State<SpaceView> {
                                         child: Text(
                                           item.roomType != 'm.space'
                                               ? L10n.of(context).join
-                                              : Matrix.of(
-                                                      context,
-                                                    ).client.muqamRequestFor(
-                                                      item.roomId,
-                                                    ) !=
+                                              : Matrix.of(context).client
+                                                        .muqamRequestFor(
+                                                          item.roomId,
+                                                        ) !=
                                                     null
-                                              ? L10n.of(
-                                                  context,
-                                                ).muqamDoorPending
+                                              ? L10n.of(context)
+                                                    .muqamDoorPending
                                               : item.joinRule == 'knock'
-                                              ? L10n.of(
-                                                  context,
-                                                ).muqamRequestToJoin
+                                              ? L10n.of(context)
+                                                    .muqamRequestToJoin
                                               : L10n.of(context).join,
                                         ),
                                       ),
@@ -848,9 +845,8 @@ class _SpaceViewState extends State<SpaceView> {
                           space: room,
                           hits: _messageHits ?? const [],
                           loading: _searchingMessages,
-                          someEncrypted: _joinedGroups(
-                            room,
-                          ).any((r) => r.encrypted),
+                          someEncrypted: _joinedGroups(room)
+                              .any((r) => r.encrypted),
                         ),
                       ),
                     const SliverPadding(padding: EdgeInsets.only(top: 32)),
@@ -863,11 +859,66 @@ class _SpaceViewState extends State<SpaceView> {
 }
 
 /// MUQAM: the MUQAM's name, with the hat you wear in it under the name.
-class _MuqamSpaceHeader extends StatelessWidget {
+class _MuqamSpaceHeader extends StatefulWidget {
   final Room room;
   final String name;
 
   const _MuqamSpaceHeader({required this.room, required this.name});
+
+  @override
+  State<_MuqamSpaceHeader> createState() => _MuqamSpaceHeaderState();
+}
+
+class _MuqamSpaceHeaderState extends State<_MuqamSpaceHeader> {
+  Room get room => widget.room;
+  String get name => widget.name;
+
+  /// Requests to join, asked from the server (see [MuqamInfoRoom.muqamKnocks]).
+  int _requests = 0;
+  StreamSubscription? _onSync;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(_MuqamSpaceHeader old) {
+    super.didUpdateWidget(old);
+    if (old.room.id != room.id) {
+      _requests = 0;
+      _listen();
+    }
+  }
+
+  void _listen() {
+    _onSync?.cancel();
+    _onSync = room.client.onSync.stream
+        .where((s) => s.rooms?.join?.containsKey(room.id) ?? false)
+        .rateLimit(const Duration(seconds: 2))
+        .listen((_) => _loadRequests());
+    _loadRequests();
+  }
+
+  Future<void> _loadRequests() async {
+    if (!room.canInvite) return;
+    final roomId = room.id;
+    try {
+      final knocks = await room.muqamKnocks();
+      if (mounted && room.id == roomId) {
+        setState(() => _requests = knocks.length);
+      }
+    } catch (e) {
+      Logs().w('MUQAM: could not load the requests to join $roomId', e);
+    }
+  }
+
+  @override
+  void dispose() {
+    _onSync?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -876,9 +927,7 @@ class _MuqamSpaceHeader extends StatelessWidget {
     final hats = room.muqamMyHats;
     final hatMuqam = room.muqamHatMuqamName;
     final myAsk = room.muqamHatAskOf(room.client.userID!);
-    final requests = room.canInvite
-        ? room.getParticipants([Membership.knock]).length
-        : 0;
+    final requests = room.canInvite ? _requests : 0;
     final asks = room.canGiveMuqamHats ? room.muqamHatAsks.length : 0;
     Widget chip(String text, {IconData? icon, VoidCallback? onTap}) => InkWell(
       borderRadius: BorderRadius.circular(99),

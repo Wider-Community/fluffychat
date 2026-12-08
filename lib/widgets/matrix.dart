@@ -275,9 +275,8 @@ class MatrixState extends State<Matrix> {
 
             if (!snackbarContext.mounted) return;
             final l10n = L10n.of(snackbarContext);
-            ScaffoldMessenger.of(
-              snackbarContext,
-            ).showSnackBar(SnackBar(content: Text(l10n.oneClientLoggedOut)));
+            ScaffoldMessenger.of(snackbarContext)
+                .showSnackBar(SnackBar(content: Text(l10n.oneClientLoggedOut)));
             return;
           }
           FluffyChatApp.router.go('/');

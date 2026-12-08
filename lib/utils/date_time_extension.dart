@@ -64,17 +64,14 @@ extension DateTimeExtension on DateTime {
     if (sameDay) {
       return localizedTimeOfDay(context);
     } else if (sameWeek) {
-      return DateFormat.E(
-        Localizations.localeOf(context).languageCode,
-      ).format(this);
+      return DateFormat.E(Localizations.localeOf(context).languageCode)
+          .format(this);
     } else if (sameYear) {
-      return DateFormat.MMMd(
-        Localizations.localeOf(context).languageCode,
-      ).format(this);
+      return DateFormat.MMMd(Localizations.localeOf(context).languageCode)
+          .format(this);
     }
-    return DateFormat.yMMMd(
-      Localizations.localeOf(context).languageCode,
-    ).format(this);
+    return DateFormat.yMMMd(Localizations.localeOf(context).languageCode)
+        .format(this);
   }
 
   DateTime get dateOnly => DateTime(year, month, day);
@@ -98,17 +95,14 @@ extension DateTimeExtension on DateTime {
     } else if (now.difference(date).inDays == 1) {
       return L10n.of(context).yesterday;
     } else if (sameWeek) {
-      return DateFormat.EEEE(
-        Localizations.localeOf(context).languageCode,
-      ).format(date);
+      return DateFormat.EEEE(Localizations.localeOf(context).languageCode)
+          .format(date);
     } else if (sameYear) {
-      return DateFormat.MMMMd(
-        Localizations.localeOf(context).languageCode,
-      ).format(date);
+      return DateFormat.MMMMd(Localizations.localeOf(context).languageCode)
+          .format(date);
     }
-    return DateFormat.yMMMMd(
-      Localizations.localeOf(context).languageCode,
-    ).format(date);
+    return DateFormat.yMMMMd(Localizations.localeOf(context).languageCode)
+        .format(date);
   }
 
   /// If the DateTime is today, this returns [localizedTimeOfDay()], if not it also
@@ -130,9 +124,8 @@ extension DateTimeExtension on DateTime {
 
   String localizedDetailedTime(BuildContext context) =>
       L10n.of(context).dateAndTimeOfDay(
-        DateFormat.yMMMd(
-          Localizations.localeOf(context).languageCode,
-        ).format(this),
+        DateFormat.yMMMd(Localizations.localeOf(context).languageCode)
+            .format(this),
         use24HourFormat(context)
             ? DateFormat(
                 'HH:mm:ss',

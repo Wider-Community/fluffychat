@@ -170,9 +170,8 @@ class BootstrapViewModel extends ValueNotifier<BootstrapViewModelState> {
         context,
         'Unable to init crypto identity',
       ).onErrorCallback(e, s);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
       value.isLoading = false;
     }
     notifyListeners();

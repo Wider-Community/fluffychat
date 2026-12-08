@@ -305,9 +305,8 @@ class ChatListItem extends StatelessWidget {
                   Expanded(
                     child: room.isSpace && room.membership == Membership.join
                         ? Text(
-                            L10n.of(
-                              context,
-                            ).countChats(room.spaceChildren.length),
+                            L10n.of(context)
+                                .countChats(room.spaceChildren.length),
                           )
                         : typingText.isNotEmpty
                         ? Text(
@@ -356,9 +355,8 @@ class ChatListItem extends StatelessWidget {
                                               .tryGet<String>('reason') ??
                                           (isDirectChat
                                               ? L10n.of(context).newChatRequest
-                                              : L10n.of(
-                                                  context,
-                                                ).inviteGroupChat)
+                                              : L10n.of(context)
+                                                    .inviteGroupChat)
                                     : body ?? L10n.of(context).noMessagesYet,
                                 softWrap: false,
                                 maxLines: room.notificationCount >= 1 ? 2 : 1,

@@ -39,7 +39,7 @@ class MuqamRequestsPage extends StatelessWidget {
                   .where((s) => s.rooms?.join?.containsKey(roomId) ?? false)
                   .rateLimit(const Duration(seconds: 1)),
               builder: (context, _) => FutureBuilder<List<User>>(
-                future: room.requestParticipants([Membership.knock]),
+                future: room.muqamKnocks(),
                 builder: (context, snapshot) {
                   final knocks = snapshot.data;
                   if (knocks == null) {

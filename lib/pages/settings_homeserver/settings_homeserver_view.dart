@@ -35,9 +35,8 @@ class SettingsHomeserverView extends StatelessWidget {
         automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
         centerTitle: FluffyThemes.isColumnMode(context),
         title: Text(
-          L10n.of(
-            context,
-          ).aboutHomeserver(client.userID?.domain ?? 'Homeserver'),
+          L10n.of(context)
+              .aboutHomeserver(client.userID?.domain ?? 'Homeserver'),
         ),
       ),
       body: MaxWidthBody(
@@ -166,9 +165,8 @@ class SettingsHomeserverView extends StatelessWidget {
                         subtitle: Linkify(
                           text: data.federationBaseUrl.toString(),
                           style: TextStyle(color: theme.colorScheme.onSurface),
-                          textScaleFactor: MediaQuery.textScalerOf(
-                            context,
-                          ).scale(1),
+                          textScaleFactor: MediaQuery.textScalerOf(context)
+                              .scale(1),
                           options: const LinkifyOptions(humanize: false),
                           linkStyle: TextStyle(
                             color: theme.colorScheme.primary,
@@ -227,9 +225,8 @@ class SettingsHomeserverView extends StatelessWidget {
                         subtitle: Linkify(
                           text: wellKnown.mHomeserver.baseUrl.toString(),
                           style: TextStyle(color: theme.colorScheme.onSurface),
-                          textScaleFactor: MediaQuery.textScalerOf(
-                            context,
-                          ).scale(1),
+                          textScaleFactor: MediaQuery.textScalerOf(context)
+                              .scale(1),
                           options: const LinkifyOptions(humanize: false),
                           linkStyle: TextStyle(
                             color: theme.colorScheme.primary,
@@ -246,9 +243,8 @@ class SettingsHomeserverView extends StatelessWidget {
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
                             ),
-                            textScaleFactor: MediaQuery.textScalerOf(
-                              context,
-                            ).scale(1),
+                            textScaleFactor: MediaQuery.textScalerOf(context)
+                                .scale(1),
                             options: const LinkifyOptions(humanize: false),
                             linkStyle: TextStyle(
                               color: theme.colorScheme.primary,
@@ -269,9 +265,8 @@ class SettingsHomeserverView extends StatelessWidget {
                               padding: const EdgeInsets.all(16),
                               scrollDirection: Axis.horizontal,
                               child: Text(
-                                const JsonEncoder.withIndent(
-                                  '    ',
-                                ).convert(entry.value),
+                                const JsonEncoder.withIndent('    ')
+                                    .convert(entry.value),
                                 style: TextStyle(
                                   color: theme.colorScheme.onSurface,
                                 ),

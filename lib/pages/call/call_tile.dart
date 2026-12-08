@@ -101,9 +101,8 @@ class CallTile extends StatelessWidget {
                   elevation: theme.appBarTheme.elevation ?? 4,
                   shadowColor: theme.appBarTheme.shadowColor,
                   borderRadius: BorderRadius.circular(7),
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surfaceBright.withAlpha(230),
+                  color: Theme.of(context).colorScheme.surfaceBright
+                      .withAlpha(230),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4.0,

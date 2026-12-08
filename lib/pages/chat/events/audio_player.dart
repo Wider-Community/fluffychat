@@ -109,9 +109,8 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
                         null;
 
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ScaffoldMessenger.of(
-                        matrix.context,
-                      ).clearMaterialBanners();
+                      ScaffoldMessenger.of(matrix.context)
+                          .clearMaterialBanners();
                     });
                   },
                   icon: const Icon(Symbols.close_rounded),
@@ -199,9 +198,8 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
     } catch (e, s) {
       Logs().v('Could not download audio file', e, s);
       if (!mounted) rethrow;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toLocalizedString(context))));
       rethrow;
     }
     if (!context.mounted) return;
@@ -510,9 +508,8 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
                       ),
                       child: Linkify(
                         text: fileDescription,
-                        textScaleFactor: MediaQuery.textScalerOf(
-                          context,
-                        ).scale(1),
+                        textScaleFactor: MediaQuery.textScalerOf(context)
+                            .scale(1),
                         style: TextStyle(
                           color: widget.color,
                           fontSize: widget.fontSize,

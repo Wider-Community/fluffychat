@@ -145,9 +145,8 @@ class CallPage extends StatelessWidget {
                       Text(
                         viewModel.waitForOtherSide
                             ? L10n.of(context).waitingForParticipant
-                            : L10n.of(
-                                context,
-                              ).countActiveCallMembers(activeMembers),
+                            : L10n.of(context)
+                                  .countActiveCallMembers(activeMembers),
                         maxLines: 1,
                         style: TextStyle(fontSize: 11),
                       ),

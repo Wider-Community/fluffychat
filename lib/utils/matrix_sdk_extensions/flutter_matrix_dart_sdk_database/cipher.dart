@@ -26,9 +26,8 @@ Future<String?> getDatabaseCipher() async {
   String? password;
 
   try {
-    password = await FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).read(key: _passwordStorageKey, iOptions: iosOptions);
+    password = await FlutterSecureStorage(iOptions: iosOptions)
+        .read(key: _passwordStorageKey, iOptions: iosOptions);
     if (password != null) return password;
 
     if (PlatformInfos.isIOS) {
@@ -55,21 +54,20 @@ Future<String?> getDatabaseCipher() async {
       iOptions: iosOptions,
     ).write(key: _passwordStorageKey, value: newPassword, iOptions: iosOptions);
     // workaround for if we just wrote to the key and it still doesn't exist
-    password = await FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).read(key: _passwordStorageKey, iOptions: iosOptions);
+    password = await FlutterSecureStorage(iOptions: iosOptions)
+        .read(key: _passwordStorageKey, iOptions: iosOptions);
     if (password == null) throw MissingPluginException();
     return password;
   } on MissingPluginException catch (e) {
-    FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).delete(key: _passwordStorageKey, iOptions: iosOptions).catchError((_) {});
+    FlutterSecureStorage(iOptions: iosOptions)
+        .delete(key: _passwordStorageKey, iOptions: iosOptions)
+        .catchError((_) {});
     Logs().w('Database encryption is not supported on this platform', e);
     _sendNoEncryptionWarning(e);
   } catch (e, s) {
-    FlutterSecureStorage(
-      iOptions: iosOptions,
-    ).delete(key: _passwordStorageKey, iOptions: iosOptions).catchError((_) {});
+    FlutterSecureStorage(iOptions: iosOptions)
+        .delete(key: _passwordStorageKey, iOptions: iosOptions)
+        .catchError((_) {});
     Logs().w('Unable to init database encryption', e, s);
     _sendNoEncryptionWarning(e);
   }

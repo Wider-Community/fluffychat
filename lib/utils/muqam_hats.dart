@@ -649,7 +649,6 @@ extension MuqamHatMuqams on Client {
             g.membership == Membership.join &&
             g.spaceParents.any((p) => p.roomId == invite.id),
       );
-      Logs().i('MUQAM: invite ${invite.id}, in one of its groups: $inGroup');
       if (!inGroup) continue;
       try {
         await invite.join();

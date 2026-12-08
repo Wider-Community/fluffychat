@@ -43,9 +43,8 @@ class SearchFooter extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: Text(
-                  L10n.of(
-                    context,
-                  ).chatSearchedUntil(searchedUntil.localizedTime(context)),
+                  L10n.of(context)
+                      .chatSearchedUntil(searchedUntil.localizedTime(context)),
                   style: TextStyle(fontSize: 10.5),
                 ),
               ),

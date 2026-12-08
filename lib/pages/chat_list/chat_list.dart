@@ -131,7 +131,6 @@ class ChatListController extends State<ChatList>
       return;
     }
     _hatMuqamsRunning = true;
-    Logs().i('MUQAM: dbg sync start');
     try {
       do {
         _hatMuqamsAgain = false;
@@ -166,7 +165,6 @@ class ChatListController extends State<ChatList>
   /// the MUQAM. When they decline it, say so.
   Future<void> _onMuqamRequestUpdate(SyncUpdate update) async {
     final client = Matrix.of(context).client;
-    Logs().i('MUQAM: dbg update invite=${update.rooms?.invite?.length} join=${update.rooms?.join?.length} running=$_hatMuqamsRunning');
     // MUQAM: follow your hats into each hat's own MUQAM, and into the
     // groups they open.
     if (update.rooms?.invite?.isNotEmpty == true ||
@@ -267,9 +265,10 @@ class ChatListController extends State<ChatList>
     }
   }
 
-  List<Room> get filteredRooms => Matrix.of(
-    context,
-  ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).toList();
+  List<Room> get filteredRooms =>
+      Matrix.of(context).client.rooms
+          .where(getRoomFilterByActiveFilter(activeFilter))
+          .toList();
 
   bool isSearchMode = false;
   Future<QueryPublicRoomsResponse>? publicRoomsResponse;
@@ -532,9 +531,8 @@ class ChatListController extends State<ChatList>
     }
 
     HardwareKeyboard.instance.addHandler(_onMuqamShortcut);
-    _muqamRequestsSubscription = Matrix.of(
-      context,
-    ).client.onSync.stream.listen(_onMuqamRequestUpdate);
+    _muqamRequestsSubscription = Matrix.of(context).client.onSync.stream
+        .listen(_onMuqamRequestUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncHatMuqams(Matrix.of(context).client);
     });
@@ -554,9 +552,8 @@ class ChatListController extends State<ChatList>
         }
       }
       if (mounted) {
-        searchServer = Matrix.of(
-          context,
-        ).store.getString(_serverStoreNamespace);
+        searchServer = Matrix.of(context).store
+            .getString(_serverStoreNamespace);
         Matrix.of(context).backgroundPush?.setupPush(context);
         UpdateNotifier.showUpdateDialog(context);
         UpdateNotifier.showUpdateAvailableBanner(context);
@@ -1113,12 +1110,10 @@ class ChatListController extends State<ChatList>
     setState(() {
       _activeSpaceId = null;
       Matrix.of(context).activeBundle = bundle;
-      if (!Matrix.of(
-        context,
-      ).currentBundle!.any((client) => client == Matrix.of(context).client)) {
-        Matrix.of(
-          context,
-        ).setActiveClient(Matrix.of(context).currentBundle!.first);
+      if (!Matrix.of(context).currentBundle!
+          .any((client) => client == Matrix.of(context).client)) {
+        Matrix.of(context)
+            .setActiveClient(Matrix.of(context).currentBundle!.first);
       }
     });
   }
@@ -1128,9 +1123,9 @@ class ChatListController extends State<ChatList>
     String? activeBundle,
   ) async {
     final l10n = L10n.of(context);
-    final client = Matrix.of(
-      context,
-    ).widget.clients[Matrix.of(context).getClientIndexByMatrixId(userId!)];
+    final client = Matrix.of(context)
+        .widget
+        .clients[Matrix.of(context).getClientIndexByMatrixId(userId!)];
     final action = await showModalActionPopup<EditBundleAction>(
       context: context,
       title: L10n.of(context).editBundlesForAccount,
@@ -1178,9 +1173,8 @@ class ChatListController extends State<ChatList>
 
   String? get secureActiveBundle {
     if (Matrix.of(context).activeBundle == null ||
-        !Matrix.of(
-          context,
-        ).accountBundles.keys.contains(Matrix.of(context).activeBundle)) {
+        !Matrix.of(context).accountBundles.keys
+            .contains(Matrix.of(context).activeBundle)) {
       return Matrix.of(context).accountBundles.keys.first;
     }
     return Matrix.of(context).activeBundle;

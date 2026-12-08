@@ -69,9 +69,8 @@ class NewPrivateChatController extends State<NewPrivateChat> {
   }
 
   Future<List<Profile>> _searchUser(String searchTerm) async {
-    final result = await Matrix.of(
-      context,
-    ).client.searchUserDirectory(searchTerm);
+    final result = await Matrix.of(context).client
+        .searchUserDirectory(searchTerm);
     final profiles = result.results;
 
     if (searchTerm.isValidMatrixIdStrict() &&

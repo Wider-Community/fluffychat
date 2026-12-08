@@ -133,9 +133,8 @@ class PollWidget extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text(
-                                  L10n.of(
-                                    context,
-                                  ).countVotes(votedUserIds.length),
+                                  L10n.of(context)
+                                      .countVotes(votedUserIds.length),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(

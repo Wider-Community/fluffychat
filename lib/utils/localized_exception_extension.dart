@@ -36,9 +36,8 @@ extension LocalizedExceptionExtension on Object {
   ]) {
     if (this is FileTooBigMatrixException) {
       final exception = this as FileTooBigMatrixException;
-      return L10n.of(
-        context,
-      ).fileIsTooBigForServer(_formatFileSize(exception.maxFileSize));
+      return L10n.of(context)
+          .fileIsTooBigForServer(_formatFileSize(exception.maxFileSize));
     }
     if (this is OtherPartyCanNotReceiveMessages) {
       return L10n.of(context).otherPartyNotLoggedIn;
@@ -56,9 +55,8 @@ extension LocalizedExceptionExtension on Object {
           if (exceptionContext == ExceptionContext.joinRoom) {
             return L10n.of(context).unableToJoinChat;
           }
-          return L10n.of(
-            context,
-          ).serverRespondedWithError((this as MatrixException).errorMessage);
+          return L10n.of(context)
+              .serverRespondedWithError((this as MatrixException).errorMessage);
       }
     }
     if (this is InvalidPassphraseException) {
@@ -84,9 +82,8 @@ extension LocalizedExceptionExtension on Object {
           .toString()
           .replaceAll('{', '"')
           .replaceAll('}', '"');
-      return L10n.of(
-        context,
-      ).badServerLoginTypesException(serverVersions, supportedVersions);
+      return L10n.of(context)
+          .badServerLoginTypesException(serverVersions, supportedVersions);
     }
     if (this is IOException ||
         this is SocketException ||

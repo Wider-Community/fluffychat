@@ -85,9 +85,8 @@ class _IntroPageState extends State<IntroPage>
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final addMultiAccount = Matrix.of(
-      context,
-    ).widget.clients.any((client) => client.isLogged());
+    final addMultiAccount = Matrix.of(context).widget.clients
+        .any((client) => client.isLogged());
     final loggingInToHomeserver = widget.loggingInToHomeserver;
     final wide = MediaQuery.sizeOf(context).width > 700;
 

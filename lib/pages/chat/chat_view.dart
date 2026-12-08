@@ -464,9 +464,8 @@ class ChatView extends StatelessWidget {
                                                       onPressed:
                                                           controller.leaveChat,
                                                       label: Text(
-                                                        L10n.of(
-                                                          context,
-                                                        ).decline,
+                                                        L10n.of(context)
+                                                            .decline,
                                                       ),
                                                     ),
                                                   ),
@@ -531,9 +530,8 @@ class ChatView extends StatelessWidget {
                                                       onPressed: controller
                                                           .recreateChat,
                                                       label: Text(
-                                                        L10n.of(
-                                                          context,
-                                                        ).reopenChat,
+                                                        L10n.of(context)
+                                                            .reopenChat,
                                                       ),
                                                     ),
                                                   ),

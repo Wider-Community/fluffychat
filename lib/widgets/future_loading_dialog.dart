@@ -154,9 +154,9 @@ class LoadingDialogState<T> extends State<LoadingDialog> {
           ? null
           : [
               AdaptiveDialogAction(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pop<Result<T>>(Result.error(exception, stackTrace)),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop<Result<T>>(Result.error(exception, stackTrace)),
                 child: Text(widget.backLabel ?? L10n.of(context).close),
               ),
             ],

@@ -116,9 +116,8 @@ class PermissionsListTile extends StatelessWidget {
             DropdownMenuItem(
               value: permission >= 100 ? permission : 100,
               child: Text(
-                L10n.of(
-                  context,
-                ).adminLevel(permission >= 100 ? permission : 100),
+                L10n.of(context)
+                    .adminLevel(permission >= 100 ? permission : 100),
               ),
             ),
             DropdownMenuItem(value: null, child: Text(L10n.of(context).custom)),
