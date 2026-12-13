@@ -7,10 +7,9 @@ import 'dart:convert';
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/pages/intro/intro_page.dart';
-import 'package:fluffychat/pages/sign_in/view_model/model/public_homeserver_data.dart';
+import 'package:fluffychat/pages/muqam_landing/muqam_landing.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/oidc_session_json_extension.dart';
-import 'package:fluffychat/utils/sign_in_flows/check_homeserver.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -98,29 +97,16 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
     }
   }
 
-  void _login() => _connect(signUp: false);
+  void _login() => MuqamLandingRoutes.connect(context, signUp: false);
 
-  void _signUp() => _connect(signUp: true);
-
-  void _connect({required bool signUp}) {
-    final presetHomeserver = AppSettings.presetHomeserver.value;
-    if (presetHomeserver.isEmpty) {
-      context.go(
-        '${GoRouterState.of(context).uri.path}/${signUp ? 'sign_up' : 'sign_in'}',
-      );
-      return;
-    }
-
-    connectToHomeserverFlow(
-      PublicHomeserverData(name: presetHomeserver),
-      context,
-      (snapshot) {},
-      signUp,
-    );
-  }
+  void _signUp() => MuqamLandingRoutes.connect(context, signUp: true);
 
   @override
   Widget build(BuildContext context) {
+    // MUQAM: the landing home screen, unless a sign in is finishing.
+    if (!isLoading && loggingInToHomeserver == null) {
+      return const MuqamLanding();
+    }
     return IntroPage(
       isLoading: isLoading,
       loggingInToHomeserver: loggingInToHomeserver,

@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Wider Community
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: muqam_ui
+description: >-
+  MUQAM screens as reusable blocks, shared by the MUQAM app and the
+  MUQAM Admin Portal.
+publish_to: none
+version: 0.1.0
+# Resolved together with the MUQAM app (see the app's pubspec.yaml).
+resolution: workspace
+
+environment:
+  sdk: ">=3.11.1 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.2.1
+  material_ui: 1.8.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  fonts:
+    # Alexandria (SIL OFL 1.1), the type of the MUQAM landing design.
+    # One variable font for every weight, Arabic and Latin.
+    - family: Alexandria
+      fonts:
+        - asset: fonts/Alexandria.ttf
