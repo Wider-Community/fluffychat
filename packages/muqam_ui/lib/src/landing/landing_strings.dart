@@ -170,15 +170,5 @@ class MuqamLandingStrings {
   String get otherLanguage => _t('English', 'العربية');
   String get copyright => _t('وايدر 2026 ©', 'Wider 2026 ©');
 
-  // The registration placeholder, until the real screen is built.
-  String get joinTitle =>
-      _t('أنشئ حسابك في مُقام', 'Create your MUQAM account');
-  String get joinSoon => _t(
-    'شاشة التسجيل قادمة في الخطوة التالية. هنا ستكتب اسمك وبريدك ومهارتك، ثم تؤكّد بريدك.',
-    'The registration screen comes in the next step. Here you will add your name, email and skill, then verify your email.',
-  );
-  String get joinBack => _t('العودة إلى الرئيسية', 'Back to home');
-  String get joinHaveAccount =>
-      _t('لديك حساب؟ سجّل الدخول', 'Have an account? Sign in');
   String get comingSoon => _t('قريبًا', 'Coming soon');
 }

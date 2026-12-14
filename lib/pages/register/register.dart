@@ -143,6 +143,15 @@ class _RegisterState extends State<Register> {
         leading: loading ? null : const Center(child: BackButton()),
         automaticallyImplyLeading: !loading,
         backgroundColor: Colors.transparent,
+        // MUQAM: back to the landing home screen.
+        actions: [
+          TextButton.icon(
+            onPressed: loading ? null : () => context.go('/home'),
+            icon: const Icon(Symbols.home_rounded),
+            label: Text(l10n.muqamLandingHome),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: AutofillGroup(
         child: MuqamAuthBody(

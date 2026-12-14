@@ -2885,6 +2885,7 @@
     "muqamCreateAccount": "Create account",
     "muqamNoAccount": "New to MUQAM?",
     "muqamHaveAccount": "Already have an account?",
+    "muqamLandingHome": "MUQAM home",
     "passwordChangedSignInWithUserName": "Your password has been changed. Sign in with your user name and the new password.",
     "muqamHats": "Hats",
     "muqamHatsDescription": "The hats people wear in this MUQAM",

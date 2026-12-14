@@ -21,7 +21,6 @@ import 'package:fluffychat/pages/intro/intro_page_presenter.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
 import 'package:fluffychat/pages/login/login.dart';
 import 'package:fluffychat/pages/muqam_hats/muqam_hats_page.dart';
-import 'package:fluffychat/pages/muqam_landing/muqam_landing.dart';
 import 'package:fluffychat/pages/muqam_page/muqam_page.dart';
 import 'package:fluffychat/pages/muqam_page/muqam_requests_page.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
@@ -47,7 +46,6 @@ import 'package:fluffychat/widgets/share_scaffold_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
-import 'package:muqam_ui/muqam_ui.dart';
 
 abstract class AppRoutes {
   static FutureOr<String?> loggedInRedirect(
@@ -90,22 +88,6 @@ abstract class AppRoutes {
           path: 'sign_up',
           pageBuilder: (context, state) =>
               defaultPageBuilder(context, state, SignInPage(signUp: true)),
-          redirect: loggedInRedirect,
-        ),
-        // MUQAM: where the landing page's ways in lead, until the
-        // registration screen is built.
-        GoRoute(
-          path: 'join',
-          pageBuilder: (context, state) => defaultPageBuilder(
-            context,
-            state,
-            MuqamJoinPage(
-              lang: MuqamLang.fromCode(
-                state.uri.queryParameters['lang'] ??
-                    Localizations.localeOf(context).languageCode,
-              ),
-            ),
-          ),
           redirect: loggedInRedirect,
         ),
         GoRoute(

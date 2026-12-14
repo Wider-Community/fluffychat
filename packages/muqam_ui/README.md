@@ -22,7 +22,6 @@ MUQAM screens as reusable blocks. The MUQAM app uses them, and the MUQAM Admin P
 | `MuqamLandingTracks` | Your skill community and Project teams. |
 | `MuqamLandingCta` | Have a project missing people on your team? |
 | `MuqamLandingFooter` | About Wider, Privacy, Terms, the other language, and the copyright. |
-| `MuqamJoinPlaceholder` | Where the buttons lead until the registration screen is built. |
 
 - **Languages:** Arabic (right to left) and English, from `MuqamLandingStrings`. The footer switches language.
 - **Sizes:** the web layout from 900 px wide, the phone layout below that.
@@ -36,10 +35,10 @@ MuqamLandingPage(
   lang: MuqamLang.ar,
   onLangChanged: (lang) => setState(() => this.lang = lang),
   actions: MuqamLandingActions(
-    onStartWithSkill: () => context.go('/home/join?from=skill'),
-    onCreateTeam: () => context.go('/home/join?from=team'),
-    onInviteCode: () => context.go('/home/join?from=invite'),
-    onJoin: () => context.go('/home/join?from=join'),
+    onStartWithSkill: openRegistration,
+    onCreateTeam: openRegistration,
+    onInviteCode: openRegistration,
+    onJoin: openRegistration,
   ),
 )
 ```

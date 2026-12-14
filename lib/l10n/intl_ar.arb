@@ -2782,6 +2782,7 @@
     "muqamCreateAccount": "إنشاء الحساب",
     "muqamNoAccount": "جديد في مُقام؟",
     "muqamHaveAccount": "لديك حساب بالفعل؟",
+    "muqamLandingHome": "الرئيسية",
     "passwordChangedSignInWithUserName": "تم تغيير كلمة المرور. سجّل الدخول باسم المستخدم وكلمة المرور الجديدة.",
     "muqamHats": "القبعات",
     "muqamHatsDescription": "القبعات التي يرتديها الناس في هذا المُقام",

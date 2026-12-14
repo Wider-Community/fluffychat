@@ -11,16 +11,9 @@ import 'package:muqam_ui/muqam_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-/// MUQAM: where the landing page's ways in lead. The registration screen
-/// is built next; until then they open [MuqamJoinPage].
+/// MUQAM: where the landing page's ways in lead.
 abstract class MuqamLandingRoutes {
-  static const join = '/home/join';
   static const _langKey = 'muqam.landing.lang';
-
-  static String joinPath(String from, MuqamLang lang) => Uri(
-    path: join,
-    queryParameters: {'from': from, 'lang': lang.name},
-  ).toString();
 
   /// The landing language someone picked last, if any.
   static Future<MuqamLang?> storedLang() async {
@@ -32,6 +25,8 @@ abstract class MuqamLandingRoutes {
       (await SharedPreferences.getInstance()).setString(_langKey, lang.name);
 
   /// Sign in (or sign up) on the preset server, or pick a server first.
+  /// With the preset server, sign up opens the in-app registration screen
+  /// at /home/register.
   static void connect(BuildContext context, {required bool signUp}) {
     final presetHomeserver = AppSettings.presetHomeserver.value;
     if (presetHomeserver.isEmpty) {
@@ -72,8 +67,8 @@ class _MuqamLandingState extends State<MuqamLanding> {
     MuqamLandingRoutes.storeLang(lang);
   }
 
-  void _go(String from, MuqamLang lang) =>
-      context.go(MuqamLandingRoutes.joinPath(from, lang));
+  /// Every way in opens the registration screen (/home/register).
+  void _signUp() => MuqamLandingRoutes.connect(context, signUp: true);
 
   @override
   Widget build(BuildContext context) {
@@ -88,10 +83,10 @@ class _MuqamLandingState extends State<MuqamLanding> {
         lang: lang,
         onLangChanged: _setLang,
         actions: MuqamLandingActions(
-          onStartWithSkill: () => _go('skill', lang),
-          onCreateTeam: () => _go('team', lang),
-          onInviteCode: () => _go('invite', lang),
-          onJoin: () => _go('join', lang),
+          onStartWithSkill: _signUp,
+          onCreateTeam: _signUp,
+          onInviteCode: _signUp,
+          onJoin: _signUp,
           onAboutWider: () => launchUrlString('https://wider.community'),
           onPrivacy: soon,
           onTerms: soon,
@@ -99,17 +94,4 @@ class _MuqamLandingState extends State<MuqamLanding> {
       ),
     );
   }
-}
-
-/// MUQAM: the placeholder for the registration screen.
-class MuqamJoinPage extends StatelessWidget {
-  final MuqamLang lang;
-  const MuqamJoinPage({required this.lang, super.key});
-
-  @override
-  Widget build(BuildContext context) => MuqamJoinPlaceholder(
-    lang: lang,
-    onBack: () => context.go('/home'),
-    onSignIn: () => MuqamLandingRoutes.connect(context, signUp: false),
-  );
 }

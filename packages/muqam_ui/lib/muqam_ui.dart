@@ -9,7 +9,6 @@ library;
 export 'src/figures.dart';
 export 'src/landing/hero_section.dart';
 export 'src/landing/how_it_works.dart';
-export 'src/landing/join_placeholder.dart';
 export 'src/landing/landing_page.dart';
 export 'src/landing/landing_sections.dart';
 export 'src/landing/landing_strings.dart';
